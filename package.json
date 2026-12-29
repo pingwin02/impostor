@@ -1,6 +1,6 @@
 {
   "name": "impostor-game",
-  "version": "1.0.0-beta",
+  "version": "1.0.0",
   "description": "Mobile-first multiplayer & pass-and-play Impostor social deduction party game",
   "main": "server.js",
   "scripts": {

@@ -105,12 +105,15 @@ export const EN_TRANSLATIONS = {
   hostMigratedYou: "👑 You are now the Host!",
   notesTitle: "Notes",
   myNotesTab: "My Notes",
-  othersNotesTab: "Players' Notes",
+  othersNotesTab: "Players' Suggestions",
+  missingNoteLabel: "No note",
+  editNoteLabel: "Edit",
+  saveNoteLabel: "Save",
+  deleteNoteLabel: "Delete",
   noteTargetPlaceholder: "Who said it? (opt.)",
   noteTextPlaceholder: "Spoken association...",
   addNote: "Add",
   noNotesYet: "No notes yet",
-  notesSharedHint: "You only write in your own notes. Other players can view them during discussion.",
   castSecretVote: "Cast your secret vote",
   abstain: "Abstain",
   votedProgress: "Votes cast",
@@ -239,7 +242,7 @@ export const EN_TRANSLATIONS = {
     },
     lawyer: {
       name: "Lawyer",
-      desc: "Knows the word. Once per game shouts 'Objection!' to cancel voting, speak, and re-vote."
+      desc: "Knows the word. Once per game during voting shouts 'Objection!' to cancel voting, speak, and re-vote."
     },
     inspector: { name: "Inspector", desc: "Knows the word. Learns one 100% clean player at start." },
     analyst: { name: "Analyst", desc: "Knows the word. Sees exact faction counts at the table." },
@@ -253,7 +256,9 @@ export const EN_TRANSLATIONS = {
     },
     demagogue: {
       name: "Demagogue",
-      desc: "Doesn't know the word. Once per game shouts 'Objection!' to save themselves or an ally."
+      desc:
+        "Doesn't know the word. Once per game during voting shouts 'Objection!' " +
+        "to cancel the vote and save themselves or an ally."
     },
     infiltrator: { name: "Infiltrator", desc: "Doesn't know the word, but knows its Category." },
     spy: { name: "Spy", desc: "Doesn't know the word. Sees the name of a Special Civilian." },

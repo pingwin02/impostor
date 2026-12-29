@@ -343,7 +343,28 @@ function attachSocketHandlers(io, roomManager, db) {
       if (!ctx) {
         return reply({ error: "not_in_room" });
       }
-      const res = gameEngine.deletePlayerNote(ctx.room, ctx.player.id, payload?.noteId);
+      const res = gameEngine.deletePlayerNote(ctx.room, ctx.player.id, payload?.noteId, payload?.targetPlayerId);
+      if (res.error) {
+        return reply({ error: res.error });
+      }
+      broadcastActivity(ctx.room);
+      return reply({ ok: true });
+    });
+
+    socket.on("game:editNote", (payload, ack) => {
+      const reply = typeof ack === "function" ? ack : () => {};
+      const ctx = roomManager.getBySocket(socket.id);
+      if (!ctx || ctx.room.hostId !== ctx.player.id) {
+        return reply({ error: "not_allowed" });
+      }
+      const res = gameEngine.updatePlayerNote(
+        ctx.room,
+        ctx.player.id,
+        payload?.targetPlayerId,
+        payload?.round,
+        payload?.noteId,
+        payload?.text
+      );
       if (res.error) {
         return reply({ error: res.error });
       }

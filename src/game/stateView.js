@@ -62,7 +62,9 @@ function buildClientState(room, viewerId, now = Date.now()) {
   const alivePlayers = room.players.filter((p) => p.alive);
   const votedCount = alivePlayers.filter((p) => Object.prototype.hasOwnProperty.call(room.game.votes, p.id)).length;
   const canViewOthersNotes =
+    room.phase === PHASES.CIRCLE ||
     room.phase === PHASES.DISCUSSION ||
+    room.phase === PHASES.VOTING ||
     room.phase === PHASES.DEFENSE ||
     room.phase === PHASES.VOTE_RESULT ||
     room.phase === PHASES.GAMEOVER;
@@ -92,6 +94,7 @@ function buildClientState(room, viewerId, now = Date.now()) {
   state.game = {
     round: room.game.round,
     starterPlayerId: room.game.starterPlayerId,
+    roundStarters: room.game.roundStarters || {},
     discussionStartedAt: room.game.discussionStartedAt,
     votingStartedAt: room.game.votingStartedAt,
     votingEndsAt: room.game.votingEndsAt,

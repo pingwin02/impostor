@@ -425,7 +425,9 @@ function render() {
         });
       },
       addNote: (targetName, text) => emitWithAck("game:addNote", { targetName, text }),
-      deleteNote: (noteId) => emitWithAck("game:deleteNote", { noteId }),
+      editNote: (targetPlayerId, round, noteId, text) =>
+        emitWithAck("game:editNote", { targetPlayerId, round, noteId, text }),
+      deleteNote: (noteId, targetPlayerId) => emitWithAck("game:deleteNote", { noteId, targetPlayerId }),
       leaveGame: confirmLeaveGame
     },
     t

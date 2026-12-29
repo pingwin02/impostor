@@ -66,6 +66,8 @@ export function createLocalPlayState(defaultLang, validPackSlugs = []) {
     startedAt: null,
     durationSeconds: 0,
     winnerFaction: null,
+    winReason: null,
+    winnerId: null,
     playerNotes: {},
     packsExpanded: false,
     rolesExpanded: false,
@@ -308,6 +310,9 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
         local.discussionStartedAt = null;
         local.selectedVoteId = null;
         local.lastVoteResult = null;
+        local.winnerFaction = null;
+        local.winReason = null;
+        local.winnerId = null;
         local.playerNotes = {};
         for (const p of data.players) {
           local.playerNotes[p.id] = [];

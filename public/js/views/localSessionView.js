@@ -2,6 +2,8 @@ import { el, formatDuration, showToast } from "../utils/dom.js";
 import { apiUrl } from "../utils/basePath.js";
 import { playGameOverSound, playLobbySound } from "../utils/sound.js";
 import { createVoteResultHeader } from "../components/voteResultHeader.js";
+import { createWinnerSummaryCard } from "../components/winnerBanner.js";
+import { createNotesPanel } from "../components/notesPanel.js";
 import { saveLocalSession, clearLocalSession } from "../utils/storage.js";
 
 function getAlivePlayers(local) {
@@ -15,9 +17,80 @@ function getOrderedAlivePlayers(local) {
   return starterIdx >= 0 ? [...alive.slice(starterIdx), ...alive.slice(0, starterIdx)] : alive;
 }
 
-function finishLocalGame(local, onRerender) {
+function evaluateLocalOutcome(local, eliminatedPlayer) {
+  const alive = getAlivePlayers(local);
+  if (eliminatedPlayer) {
+    const winningAssassin = alive.find(
+      (p) =>
+        p.reveal.role === "assassin" &&
+        p.secretCard &&
+        p.secretCard.roleData &&
+        p.secretCard.roleData.target &&
+        p.secretCard.roleData.target.id === eliminatedPlayer.id
+    );
+    if (winningAssassin) {
+      return {
+        winnerFaction: "assassin",
+        winReason: "assassin_target_eliminated",
+        winnerId: winningAssassin.id
+      };
+    }
+  }
+  const aliveImpostors = alive.filter((p) => p.reveal.faction === "impostor");
+  const aliveNonImpostors = alive.filter((p) => p.reveal.faction !== "impostor");
+  if (aliveImpostors.length === 0) {
+    return { winnerFaction: "civilian", winReason: "impostors_eliminated", winnerId: null };
+  }
+  if (aliveImpostors.length >= aliveNonImpostors.length) {
+    return { winnerFaction: "impostor", winReason: "impostor_domination", winnerId: null };
+  }
+  return null;
+}
+
+function evaluateLocalNewRound(local, nextRound) {
+  const alive = getAlivePlayers(local);
+  const timeMaster = alive.find(
+    (p) =>
+      p.reveal.role === "timeMaster" &&
+      nextRound >= ((p.secretCard && p.secretCard.roleData && p.secretCard.roleData.targetRound) || 3)
+  );
+  if (timeMaster) {
+    return {
+      winnerFaction: "timeMaster",
+      winReason: "time_master_survived",
+      winnerId: timeMaster.id
+    };
+  }
+  return null;
+}
+
+function isLocalPlayerWinner(player, eliminatedSet, local) {
+  const faction = local.winnerFaction;
+  if (!faction || faction === "reveal") {
+    return false;
+  }
+  if (player.reveal.role === "phantom") {
+    return !eliminatedSet.has(player.id);
+  }
+  if (faction === "civilian") {
+    return (
+      player.reveal.faction === "civilian" || player.reveal.role === "paranoid" || player.reveal.role === "crownWitness"
+    );
+  }
+  if (faction === "impostor") {
+    return player.reveal.faction === "impostor";
+  }
+  if (faction === "assassin" || faction === "timeMaster") {
+    return player.id === local.winnerId;
+  }
+  return false;
+}
+
+function finishLocalGame(local, onRerender, outcome = null) {
   local.durationSeconds = Math.max(0, Math.round((Date.now() - (local.startedAt || Date.now())) / 1000));
-  local.winnerFaction = "reveal";
+  local.winnerFaction = outcome ? outcome.winnerFaction : "reveal";
+  local.winReason = outcome ? outcome.winReason : null;
+  local.winnerId = outcome ? outcome.winnerId || null : null;
   local.stage = "reveal";
   saveLocalSession(local);
   playGameOverSound();
@@ -29,7 +102,7 @@ function finishLocalGame(local, onRerender) {
       language: local.settings.language,
       category: local.deal.wordEntry.categorySlug,
       secretWord: local.deal.wordEntry.word,
-      winnerFaction: "reveal",
+      winnerFaction: local.winnerFaction,
       durationSeconds: local.durationSeconds,
       roundsPlayed: local.round || 1,
       playerCount: local.deal.players.length
@@ -54,25 +127,47 @@ function getNoteRound(entry) {
   return typeof entry === "string" ? 1 : Number(entry.round) || 1;
 }
 
-function buildReadOnlyNotes(local, t) {
+function buildReadOnlyNotes(local, onRerender, t, canHostEdit = true) {
   const starterIdx = local.deal.players.findIndex((p) => p.id === local.deal.starterPlayerId);
   const allPlayers =
     starterIdx >= 0
       ? [...local.deal.players.slice(starterIdx), ...local.deal.players.slice(0, starterIdx)]
       : local.deal.players;
-  const allNotes = [];
-  for (const p of allPlayers) {
-    const words = local.playerNotes[p.id] || [];
-    for (const entry of words) {
-      allNotes.push(el("div", { className: "note-item" }, [el("span", { text: `[${p.name}] ${getNoteText(entry)}` })]));
-    }
-  }
-  return el("section", { className: "card stack" }, [
-    el("h3", { className: "card-title", text: `📝 ${t("notesTitle")}` }),
-    allNotes.length
-      ? el("div", { className: "stack" }, allNotes)
-      : el("div", { className: "muted", text: t("noNotesYet") })
-  ]);
+  const sharedNotes = allPlayers.map((p) => ({
+    playerId: p.id,
+    playerName: p.name,
+    notes: (local.playerNotes[p.id] || []).map((entry, idx) => ({
+      id: `${p.id}-${idx}`,
+      round: getNoteRound(entry),
+      text: getNoteText(entry),
+      createdAt: idx
+    }))
+  }));
+  return createNotesPanel({
+    sharedNotes,
+    currentRound: local.round || 1,
+    canEdit: false,
+    canHostEdit,
+    onHostEditNote: canHostEdit
+      ? (playerId, round, noteId, text) => {
+          const list = local.playerNotes[playerId] || [];
+          if (noteId) {
+            const idx = Number(String(noteId).split("-").pop());
+            if (!text) {
+              list.splice(idx, 1);
+            } else if (list[idx] !== undefined) {
+              list[idx] = { round, text };
+            }
+          } else if (text) {
+            list.push({ round, text });
+          }
+          local.playerNotes[playerId] = list;
+          saveLocalSession(local);
+          onRerender();
+        }
+      : null,
+    t
+  });
 }
 
 export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeaveActive, t }) {
@@ -100,7 +195,13 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
         type: "text",
         className: "input",
         maxlength: "80",
+        enterkeyhint: "next",
+        dataset: { notePlayerId: p.id },
         placeholder: t("localAddWordPlaceholder")
+      });
+      const submitBtn = el("button", { type: "submit", className: "btn btn-secondary btn-sm", text: "+" });
+      submitBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
       });
       const form = el(
         "form",
@@ -114,11 +215,26 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
             }
             notes.push({ round: currentRound, text: val });
             input.value = "";
+            let nextPlayer = null;
+            for (let step = 1; step < ordered.length; step += 1) {
+              const candidate = ordered[(idx + step) % ordered.length];
+              const candidateNotes = local.playerNotes[candidate.id] || [];
+              if (!candidateNotes.some((entry) => getNoteRound(entry) === currentRound)) {
+                nextPlayer = candidate;
+                break;
+              }
+            }
             saveLocalSession(local);
             onRerender();
+            if (nextPlayer) {
+              const nextInput = document.querySelector(`[data-note-player-id="${nextPlayer.id}"]`);
+              if (nextInput) {
+                nextInput.focus();
+              }
+            }
           }
         },
-        [input, el("button", { type: "submit", className: "btn btn-secondary btn-sm", text: "+" })]
+        [input, submitBtn]
       );
 
       const chips = el(
@@ -216,7 +332,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
           el("div", { className: "muted", text: t("phaseDiscussion") }),
           timerValueEl
         ]),
-        buildReadOnlyNotes(local, t),
+        buildReadOnlyNotes(local, onRerender, t),
         el("button", {
           type: "button",
           className: "btn btn-primary btn-block",
@@ -299,17 +415,23 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
               showToast(t("localVotePickFirst"), "error");
               return;
             }
+            let target = null;
             if (local.selectedVoteId === "none") {
               local.lastVoteResult = { eliminated: null };
             } else {
-              const target = local.deal.players.find((p) => p.id === local.selectedVoteId) || null;
+              target = local.deal.players.find((p) => p.id === local.selectedVoteId) || null;
               if (target) {
                 local.eliminatedIds = [...(local.eliminatedIds || []), target.id];
               }
               local.lastVoteResult = { eliminated: target };
             }
+            const outcome = evaluateLocalOutcome(local, target);
+            if (outcome) {
+              finishLocalGame(local, onRerender, outcome);
+              return;
+            }
             if (getAlivePlayers(local).length < 3) {
-              finishLocalGame(local, onRerender);
+              finishLocalGame(local, onRerender, null);
               return;
             }
             local.stage = "vote_result";
@@ -317,6 +439,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
             onRerender();
           }
         }),
+        buildReadOnlyNotes(local, onRerender, t, false),
         el("button", {
           type: "button",
           className: "btn btn-danger btn-block",
@@ -352,7 +475,14 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
           className: "btn btn-success btn-block",
           text: `▶️ ${t("nextRound")}`,
           onClick: () => {
-            local.round = (local.round || 1) + 1;
+            const nextRound = (local.round || 1) + 1;
+            const timeOutcome = evaluateLocalNewRound(local, nextRound);
+            if (timeOutcome) {
+              local.round = nextRound;
+              finishLocalGame(local, onRerender, timeOutcome);
+              return;
+            }
+            local.round = nextRound;
             local.selectedVoteId = null;
             local.lastVoteResult = null;
             local.stage = "table";
@@ -380,28 +510,37 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
   const catName = lang === "en" ? wordEntry.categoryNameEn : wordEntry.categoryNamePl;
   const eliminatedSet = new Set(local.eliminatedIds || []);
 
+  const summaryCard = createWinnerSummaryCard({
+    winnerFaction: local.winnerFaction,
+    winReason: local.winReason,
+    categoryName: catName,
+    secretWord: wordEntry.word,
+    decoyWord: wordEntry.decoy,
+    extraNode: el("span", {
+      className: "badge",
+      text: `${t("statActiveTime")}: ${formatDuration(local.durationSeconds)}`
+    }),
+    t
+  });
+
   return wrap(
     el("div", { className: "stack" }, [
-      el("section", { className: "card hero-card stack" }, [
-        el("h2", { className: "hero-title", text: t("gameoverTitle") }),
-        el("span", { className: "muted", text: `${t("secretWordLabel")} (${catName})` }),
-        el("div", { className: "secret-word", text: wordEntry.word }),
-        wordEntry.decoy
-          ? el("span", { className: "badge badge-rare", text: `${t("decoyWordLabel")}: ${wordEntry.decoy}` })
-          : null,
-        el("span", { className: "badge", text: `${t("statActiveTime")}: ${formatDuration(local.durationSeconds)}` })
-      ]),
+      summaryCard,
       el("section", { className: "card stack" }, [
         el("h3", { className: "card-title", text: `🎭 ${t("rolesRevealTitle")}` }),
         el(
           "div",
           { className: "player-list" },
-          local.deal.players.map((p) =>
-            el("div", { className: `player-item ${eliminatedSet.has(p.id) ? "is-eliminated" : ""}` }, [
-              el("strong", { text: p.name }),
+          local.deal.players.map((p) => {
+            const isWinner = isLocalPlayerWinner(p, eliminatedSet, local);
+            return el("div", { className: `player-item ${eliminatedSet.has(p.id) ? "is-eliminated" : ""}` }, [
+              el("div", { className: "row" }, [
+                el("strong", { text: p.name }),
+                isWinner ? el("span", { className: "badge badge-civilian", text: `🏆 ${t("winnerTag")}` }) : null
+              ]),
               el("span", { className: `badge badge-${p.reveal.faction}`, text: t(`roles.${p.reveal.role}.name`) })
-            ])
-          )
+            ]);
+          })
         )
       ]),
       el("button", {

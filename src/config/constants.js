@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.0.0-beta";
+const APP_VERSION = "v1.0.0";
 
 const PHASES = {
   LOBBY: "lobby",

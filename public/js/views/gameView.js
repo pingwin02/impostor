@@ -145,14 +145,15 @@ export function renderGameView({
 
     nodes.push(
       createNotesPanel({
-        myName: me ? me.name : "",
-        myNotes: me ? me.notes : [],
-        sharedNotes: null,
+        myId: me ? me.id : "",
+        sharedNotes: game.sharedNotes,
+        currentRound: game.round,
+        roundStarters: game.roundStarters,
         canEdit: true,
-        activeTab: notesTab,
-        onTabChange: onNotesTabChange,
+        canHostEdit: isHost,
         onAdd: actions.addNote,
         onDelete: actions.deleteNote,
+        onHostEditNote: actions.editNote,
         t
       })
     );
@@ -205,14 +206,15 @@ export function renderGameView({
 
     nodes.push(
       createNotesPanel({
-        myName: me ? me.name : "",
-        myNotes: me ? me.notes : [],
+        myId: me ? me.id : "",
         sharedNotes: game.sharedNotes,
+        currentRound: game.round,
+        roundStarters: game.roundStarters,
         canEdit: false,
-        activeTab: notesTab,
-        onTabChange: onNotesTabChange,
+        canHostEdit: isHost,
         onAdd: actions.addNote,
         onDelete: actions.deleteNote,
+        onHostEditNote: actions.editNote,
         t
       })
     );
@@ -293,17 +295,33 @@ export function renderGameView({
         ])
       );
     }
+
+    nodes.push(
+      createNotesPanel({
+        myId: me ? me.id : "",
+        sharedNotes: game.sharedNotes,
+        currentRound: game.round,
+        roundStarters: game.roundStarters,
+        canEdit: false,
+        canHostEdit: false,
+        onAdd: null,
+        onDelete: null,
+        onHostEditNote: null,
+        t
+      })
+    );
   } else if (state.phase === "defense") {
     nodes.push(
       createNotesPanel({
-        myName: me ? me.name : "",
-        myNotes: me ? me.notes : [],
+        myId: me ? me.id : "",
         sharedNotes: game.sharedNotes,
+        currentRound: game.round,
+        roundStarters: game.roundStarters,
         canEdit: false,
-        activeTab: notesTab,
-        onTabChange: onNotesTabChange,
+        canHostEdit: isHost,
         onAdd: actions.addNote,
         onDelete: actions.deleteNote,
+        onHostEditNote: actions.editNote,
         t
       })
     );

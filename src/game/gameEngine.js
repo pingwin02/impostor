@@ -3,6 +3,7 @@ const { PHASES, FACTIONS, ROLES, TIMING } = require("../config/constants");
 const { assignRoles, getRoleMeta, pickOne } = require("./roles");
 const { evaluateAfterVote, evaluateOnNewRound, resolveWinners } = require("./winConditions");
 const { buildClientState } = require("./stateView");
+const { addPlayerNote, updatePlayerNote, deletePlayerNote } = require("./notes");
 const { allCustomWordsHaveDecoys } = require("../db/database");
 
 function pauseGameTimer(game, now = Date.now()) {
@@ -75,6 +76,7 @@ function startGame(room, db, now = Date.now(), rng = Math.random) {
     round: 1,
     wordEntry,
     starterPlayerId: starter.id,
+    roundStarters: { 1: starter.id },
     activeElapsedMs: 0,
     timerRunningSince: now,
     discussionStartedAt: null,
@@ -326,6 +328,10 @@ function startNextRound(room, db, now = Date.now(), rng = Math.random) {
   const starter = pickOne(alivePlayers, rng);
   room.game.round = nextRound;
   room.game.starterPlayerId = starter ? starter.id : null;
+  if (!room.game.roundStarters) {
+    room.game.roundStarters = {};
+  }
+  room.game.roundStarters[nextRound] = room.game.starterPlayerId;
   room.game.discussionStartedAt = null;
   room.game.votingStartedAt = null;
   room.game.votingEndsAt = null;
@@ -421,46 +427,6 @@ function triggerObjection(room, actorId, now = Date.now()) {
   return { ok: true };
 }
 
-function addPlayerNote(room, playerId, targetName, text, now = Date.now()) {
-  if (room.phase !== PHASES.CIRCLE && room.phase !== PHASES.DISCUSSION && room.phase !== PHASES.DEFENSE) {
-    return { error: "invalid_phase" };
-  }
-  const player = room.players.find((p) => p.id === playerId);
-  if (!player) {
-    return { error: "not_found" };
-  }
-  const cleanText = String(text || "")
-    .trim()
-    .slice(0, 140);
-  const cleanTarget = String(targetName || "")
-    .trim()
-    .slice(0, 40);
-  if (!cleanText) {
-    return { error: "empty_note" };
-  }
-  if (player.notes.length >= 60) {
-    player.notes.shift();
-  }
-  player.notes.push({
-    id: crypto.randomUUID(),
-    round: room.game.round,
-    targetName: cleanTarget,
-    text: cleanText,
-    createdAt: now
-  });
-  room.lastActivityAt = now;
-  return { ok: true };
-}
-
-function deletePlayerNote(room, playerId, noteId) {
-  const player = room.players.find((p) => p.id === playerId);
-  if (!player) {
-    return { error: "not_found" };
-  }
-  player.notes = player.notes.filter((note) => note.id !== noteId);
-  return { ok: true };
-}
-
 function finishGame(room, outcome, db, now = Date.now()) {
   clearPhaseTimers(room);
   pauseGameTimer(room.game, now);
@@ -530,8 +496,8 @@ function handlePlayerLeft(room, removedId, db, now = Date.now()) {
     finishGame(room, { winnerFaction: "aborted", winReason: "not_enough_players" }, db, now);
     return { ok: true, phase: PHASES.GAMEOVER };
   }
-  const outcome = evaluateAfterVote(room, null);
-  if (outcome && outcome.type === "win") {
+  const outcome = evaluateAfterVote(room.players, null);
+  if (outcome && outcome.type === "gameover") {
     clearPhaseTimers(room);
     pauseGameTimer(room.game, now);
     finishGame(room, outcome, db, now);
@@ -571,6 +537,7 @@ module.exports = {
   triggerInquisition,
   triggerObjection,
   addPlayerNote,
+  updatePlayerNote,
   deletePlayerNote,
   handlePlayerLeft,
   returnToLobby,

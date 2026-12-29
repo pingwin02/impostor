@@ -34,7 +34,12 @@ test("full game cycle pauses active timer between rounds and reveals duration at
 
   assert.equal(gameEngine.addPlayerNote(room, room.players[0].id, "Bob", "hot", t0 + 5000).ok, true);
   const circleView = gameEngine.buildClientState(room, room.players[1].id, t0 + 5000);
-  assert.equal(circleView.game.sharedNotes, null);
+  assert.ok(Array.isArray(circleView.game.sharedNotes));
+  assert.equal(circleView.game.sharedNotes[0].notes.length, 1);
+  assert.equal(
+    gameEngine.deletePlayerNote(room, room.players[1].id, room.players[0].notes[0].id, room.players[0].id).error,
+    "not_allowed"
+  );
 
   assert.equal(gameEngine.startDiscussion(room, t0 + 10000).ok, true);
   const discView = gameEngine.buildClientState(room, room.players[1].id, t0 + 12000);
@@ -53,6 +58,14 @@ test("full game cycle pauses active timer between rounds and reveals duration at
   assert.equal(gameEngine.startNextRound(room, db, t0 + 90000).phase, PHASES.CIRCLE);
   assert.equal(room.game.round, 2);
   assert.equal(room.game.activeElapsedMs, 30000);
+
+  assert.equal(gameEngine.addPlayerNote(room, room.players[1].id, "", "bob-r1", t0 + 91000).ok, true);
+  room.players[1].notes[0].round = 1;
+  assert.equal(gameEngine.deletePlayerNote(room, room.players[1].id, room.players[1].notes[0].id).error, "not_allowed");
+  assert.equal(
+    gameEngine.deletePlayerNote(room, room.hostId, room.players[1].notes[0].id, room.players[1].id).ok,
+    true
+  );
 
   const impostor = room.players.find((p) => p.faction === FACTIONS.IMPOSTOR);
   gameEngine.impostorGuessedWord(room, impostor.id, db, t0 + 100000);
@@ -169,5 +182,23 @@ test("ends active game immediately when a player leaves and fewer than 3 remain"
   assert.equal(room.phase, PHASES.GAMEOVER);
   assert.equal(room.game.gameover.winReason, "not_enough_players");
   assert.equal(room.game.gameover.stats.durationSeconds, 4);
+  db.close();
+});
+
+test("declares civilian win when the last impostor leaves a 4-player game", () => {
+  const { db, rm, room } = setupRoomWithPlayers(["A", "B", "C", "D"]);
+  gameEngine.startGame(room, db, 1000);
+  const impostor = room.players.find((p) => p.faction === FACTIONS.IMPOSTOR);
+  for (const p of room.players) {
+    if (p.id !== impostor.id) {
+      p.role = ROLES.CIVILIAN;
+      p.faction = FACTIONS.CIVILIAN;
+    }
+  }
+  const removed = rm.leaveRoom(impostor.socketId);
+  const res = gameEngine.handlePlayerLeft(removed.room, removed.removed.id, db, 5000);
+  assert.equal(res.phase, PHASES.GAMEOVER);
+  assert.equal(room.game.gameover.winnerFaction, FACTIONS.CIVILIAN);
+  assert.equal(room.game.gameover.winReason, "impostors_eliminated");
   db.close();
 });

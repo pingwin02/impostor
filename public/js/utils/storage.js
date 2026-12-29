@@ -139,6 +139,8 @@ export function saveLocalSession(local) {
       startedAt: local.startedAt || null,
       durationSeconds: Number(local.durationSeconds) || 0,
       winnerFaction: local.winnerFaction || null,
+      winReason: local.winReason || null,
+      winnerId: local.winnerId || null,
       playerNotes: local.playerNotes || {}
     })
   );

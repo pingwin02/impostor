@@ -105,12 +105,15 @@ export const PL_TRANSLATIONS = {
   hostMigratedYou: "👑 Zostałeś nowym Gospodarzem!",
   notesTitle: "Notatki",
   myNotesTab: "Moje notatki",
-  othersNotesTab: "Notatki graczy",
+  othersNotesTab: "Sugestie graczy",
+  missingNoteLabel: "Brak notatki",
+  editNoteLabel: "Edytuj",
+  saveNoteLabel: "Zapisz",
+  deleteNoteLabel: "Usuń",
   noteTargetPlaceholder: "Kto powiedział? (opcj.)",
   noteTextPlaceholder: "Wypowiedziane skojarzenie...",
   addNote: "Dodaj",
   noNotesYet: "Brak notatek",
-  notesSharedHint: "Notujesz tylko u siebie. Pozostali gracze zobaczą Twoje notatki dopiero podczas dyskusji.",
   castSecretVote: "Oddaj tajny głos",
   abstain: "Wstrzymuję się",
   votedProgress: "Oddano głosów",
@@ -243,7 +246,7 @@ export const PL_TRANSLATIONS = {
     lawyer: {
       name: "Adwokat",
       desc:
-        "Zna hasło. Raz na grę może zgłosić „Sprzeciw!” — anuluje głosowanie, " +
+        "Zna hasło. Raz na grę podczas głosowania może zgłosić „Sprzeciw!” — anuluje głosowanie, " +
         "daje czas na mowę obronną i zarządza ponowne głosowanie."
     },
     inspector: {
@@ -264,7 +267,9 @@ export const PL_TRANSLATIONS = {
     },
     demagogue: {
       name: "Demagog",
-      desc: "Nie zna hasła. Raz na grę może zgłosić „Sprzeciw!”, aby uratować siebie lub innego Impostora."
+      desc:
+        "Nie zna hasła. Raz na grę podczas głosowania może zgłosić „Sprzeciw!”, " +
+        "aby anulować głosowanie i uratować siebie lub innego Impostora."
     },
     infiltrator: { name: "Infiltrator", desc: "Nie zna hasła, ale zna jego kategorię." },
     spy: { name: "Szpieg", desc: "Nie zna hasła. Poznaje imię jednego gracza ze specjalną rolą Cywila." },

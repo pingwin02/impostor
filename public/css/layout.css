@@ -171,6 +171,14 @@
   gap: 12px;
 }
 
+.stack > .card-title {
+  margin-bottom: 0;
+}
+
+.stack > p {
+  margin: 0;
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -465,6 +473,7 @@
 .banner-note-text {
   flex: 1;
   min-width: 0;
+  text-align: justify;
 }
 
 .banner-warning {

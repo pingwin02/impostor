@@ -720,6 +720,28 @@
   overflow-y: auto;
 }
 
+.notes-list-log {
+  max-height: 420px;
+}
+
+.note-round-header {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--md-primary);
+  padding: 2px 2px 0;
+}
+
+.note-round-divider {
+  margin: 6px 0 4px;
+}
+
+.note-missing {
+  font-style: italic;
+  color: var(--md-on-surface-muted);
+}
+
 .note-item {
   display: flex;
   align-items: center;
@@ -729,6 +751,18 @@
   border-radius: var(--radius-xs);
   background: var(--md-surface-container-high);
   font-size: 0.88rem;
+}
+
+.note-item-body {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.note-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .tabs {
