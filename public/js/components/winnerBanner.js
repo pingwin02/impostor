@@ -101,7 +101,12 @@ export function createWinnerSummaryCard({
     el("div", { className: "divider" }),
     el("span", { className: "muted", text: `${t("secretWordLabel")} (${categoryName})` }),
     el("div", { className: "secret-word", text: secretWord }),
-    decoyWord ? el("span", { className: "badge badge-rare", text: `${t("decoyWordLabel")}: ${decoyWord}` }) : null,
+    decoyWord
+      ? el("span", {
+          className: "badge badge-rare decoy-word-pill",
+          text: `${t("decoyWordLabel")}: ${decoyWord}`
+        })
+      : null,
     extraNode
   ]);
 }

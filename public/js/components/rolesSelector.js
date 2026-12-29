@@ -163,12 +163,22 @@ export function buildRolesSection({
     }
   }
 
+  const matchedPreset = ROLE_PRESETS.find((preset) => matchesPreset(enabledRoles, preset, paranoidLocked));
+  const summaryChips = matchedPreset
+    ? [
+        el("span", {
+          className: "badge slider-badge-primary",
+          text: `${matchedPreset.emoji} ${t(`rolePresets.${matchedPreset.id}.name`)}`
+        })
+      ]
+    : selectedRoleChips;
+
   const rolesContainer = el("div", { className: "stack" }, [
     buildAccordionButton({
       title: `🎭 ${t("specialRoles")}`,
       anchor: "roles",
       expanded: rolesExpanded,
-      chips: rolesExpanded ? [] : selectedRoleChips,
+      chips: rolesExpanded ? [] : summaryChips,
       onToggle: onToggleRoles
     })
   ]);

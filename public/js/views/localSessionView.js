@@ -143,11 +143,22 @@ function buildReadOnlyNotes(local, onRerender, t, canHostEdit = true) {
       createdAt: idx
     }))
   }));
+  const deleteNoteAt = (noteId, playerId) => {
+    const list = local.playerNotes[playerId] || [];
+    const idx = Number(String(noteId).split("-").pop());
+    if (Number.isInteger(idx) && idx >= 0 && idx < list.length) {
+      list.splice(idx, 1);
+      local.playerNotes[playerId] = list;
+      saveLocalSession(local);
+      onRerender();
+    }
+  };
   return createNotesPanel({
     sharedNotes,
     currentRound: local.round || 1,
     canEdit: false,
     canHostEdit,
+    onDelete: canHostEdit ? deleteNoteAt : null,
     onHostEditNote: canHostEdit
       ? (playerId, round, noteId, text) => {
           const list = local.playerNotes[playerId] || [];
@@ -187,85 +198,6 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
   });
 
   if (local.stage === "table") {
-    const currentRound = local.round || 1;
-    const noteCards = ordered.map((p, idx) => {
-      const notes = local.playerNotes[p.id] || [];
-      const hasNoteThisRound = notes.some((entry) => getNoteRound(entry) === currentRound);
-      const input = el("input", {
-        type: "text",
-        className: "input",
-        maxlength: "80",
-        enterkeyhint: "next",
-        dataset: { notePlayerId: p.id },
-        placeholder: t("localAddWordPlaceholder")
-      });
-      const submitBtn = el("button", { type: "submit", className: "btn btn-secondary btn-sm", text: "+" });
-      submitBtn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-      });
-      const form = el(
-        "form",
-        {
-          className: "row",
-          onSubmit: (e) => {
-            e.preventDefault();
-            const val = input.value.trim();
-            if (!val || notes.some((entry) => getNoteRound(entry) === currentRound)) {
-              return;
-            }
-            notes.push({ round: currentRound, text: val });
-            input.value = "";
-            let nextPlayer = null;
-            for (let step = 1; step < ordered.length; step += 1) {
-              const candidate = ordered[(idx + step) % ordered.length];
-              const candidateNotes = local.playerNotes[candidate.id] || [];
-              if (!candidateNotes.some((entry) => getNoteRound(entry) === currentRound)) {
-                nextPlayer = candidate;
-                break;
-              }
-            }
-            saveLocalSession(local);
-            onRerender();
-            if (nextPlayer) {
-              const nextInput = document.querySelector(`[data-note-player-id="${nextPlayer.id}"]`);
-              if (nextInput) {
-                nextInput.focus();
-              }
-            }
-          }
-        },
-        [input, submitBtn]
-      );
-
-      const chips = el(
-        "div",
-        { className: "note-chips" },
-        notes.map((entry, wIdx) =>
-          el("span", { className: "note-chip" }, [
-            el("span", { text: getNoteText(entry) }),
-            el("button", {
-              type: "button",
-              text: "×",
-              onClick: () => {
-                notes.splice(wIdx, 1);
-                saveLocalSession(local);
-                onRerender();
-              }
-            })
-          ])
-        )
-      );
-
-      return el("div", { className: "local-player-note-card" }, [
-        el("div", { className: "row space-between" }, [
-          el("strong", { text: `${idx + 1}. ${p.name}` }),
-          idx === 0 ? el("span", { className: "badge badge-civilian", text: t("startsFirst") }) : null
-        ]),
-        notes.length ? chips : null,
-        hasNoteThisRound ? null : form
-      ]);
-    });
-
     const eliminatedCount = (local.eliminatedIds || []).length;
 
     return wrap(
@@ -279,11 +211,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
           ]),
           eliminatedCount > 0 ? el("span", { className: "muted", text: t("localEliminatedSkip") }) : null
         ]),
-        el("section", { className: "card stack" }, [
-          el("h3", { className: "card-title", text: `📝 ${t("notesTitle")}` }),
-          el("span", { className: "muted", text: t("localNotesHint") }),
-          ...noteCards
-        ]),
+        buildReadOnlyNotes(local, onRerender, t, true),
         el("button", {
           type: "button",
           className: "btn btn-primary btn-block",
@@ -517,7 +445,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
     secretWord: wordEntry.word,
     decoyWord: wordEntry.decoy,
     extraNode: el("span", {
-      className: "badge",
+      className: "badge playtime-pill",
       text: `${t("statActiveTime")}: ${formatDuration(local.durationSeconds)}`
     }),
     t
