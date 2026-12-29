@@ -1,0 +1,173 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { PHASES, ROLES, FACTIONS } = require("../src/config/constants");
+const { createDatabase } = require("../src/db/database");
+const { createRoomManager } = require("../src/game/roomManager");
+const gameEngine = require("../src/game/gameEngine");
+
+function setupRoomWithPlayers(names, settingsPatch = {}) {
+  const db = createDatabase(":memory:");
+  db.insertWordsBatch("food", "pl", [
+    ["Pizza", "Lazania"],
+    ["Pierogi", "Uszka"]
+  ]);
+  db.insertWordsBatch("food", "en", [
+    ["Pizza", "Lasagna"],
+    ["Dumplings", "Ravioli"]
+  ]);
+  const rm = createRoomManager();
+  const { room, player: host } = rm.createRoom({ playerName: names[0], socketId: "s-0", language: "pl" });
+  for (let i = 1; i < names.length; i += 1) {
+    rm.joinRoom({ code: room.code, playerName: names[i], socketId: `s-${i}` });
+  }
+  if (Object.keys(settingsPatch).length > 0) {
+    rm.updateSettings(room.code, host.id, settingsPatch);
+  }
+  return { db, rm, room, host };
+}
+
+test("full game cycle pauses active timer between rounds and reveals duration at gameover", () => {
+  const { db, room } = setupRoomWithPlayers(["Alice", "Bob", "Carol", "Dave"]);
+  const t0 = 100000;
+  assert.equal(gameEngine.startGame(room, db, t0).ok, true);
+  assert.equal(room.phase, PHASES.CIRCLE);
+
+  assert.equal(gameEngine.addPlayerNote(room, room.players[0].id, "Bob", "hot", t0 + 5000).ok, true);
+  const circleView = gameEngine.buildClientState(room, room.players[1].id, t0 + 5000);
+  assert.equal(circleView.game.sharedNotes, null);
+
+  assert.equal(gameEngine.startDiscussion(room, t0 + 10000).ok, true);
+  const discView = gameEngine.buildClientState(room, room.players[1].id, t0 + 12000);
+  assert.ok(Array.isArray(discView.game.sharedNotes));
+  assert.equal(discView.game.sharedNotes[0].notes.length, 1);
+
+  assert.equal(gameEngine.startVoting(room, null, t0 + 20000).ok, true);
+  for (const p of room.players) {
+    gameEngine.castVote(room, p.id, "abstain", t0 + 25000);
+  }
+  const fin = gameEngine.finalizeVoting(room, db, null, t0 + 30000);
+  assert.equal(fin.phase, PHASES.VOTE_RESULT);
+  assert.equal(room.game.activeElapsedMs, 30000);
+  assert.equal(room.game.timerRunningSince, null);
+
+  assert.equal(gameEngine.startNextRound(room, db, t0 + 90000).phase, PHASES.CIRCLE);
+  assert.equal(room.game.round, 2);
+  assert.equal(room.game.activeElapsedMs, 30000);
+
+  const impostor = room.players.find((p) => p.faction === FACTIONS.IMPOSTOR);
+  gameEngine.impostorGuessedWord(room, impostor.id, db, t0 + 100000);
+  assert.equal(room.phase, PHASES.GAMEOVER);
+  assert.equal(room.game.gameover.stats.durationSeconds, 40);
+  assert.equal(room.game.gameover.winnerFaction, FACTIONS.IMPOSTOR);
+
+  gameEngine.returnToLobby(room);
+  assert.equal(room.phase, PHASES.LOBBY);
+  assert.equal(room.players.length, 4);
+  db.close();
+});
+
+test("Objection cancels voting, enters defense, and allows re-vote", () => {
+  const { db, room } = setupRoomWithPlayers(["A", "B", "C", "D"]);
+  gameEngine.startGame(room, db, 1000);
+  room.players[0].role = ROLES.LAWYER;
+  room.players[0].faction = FACTIONS.CIVILIAN;
+  room.players[0].abilityUsed = false;
+
+  gameEngine.startDiscussion(room, 2000);
+  gameEngine.startVoting(room, null, 3000);
+  gameEngine.castVote(room, room.players[1].id, room.players[2].id, 3500);
+
+  const res = gameEngine.triggerObjection(room, room.players[0].id, 4000);
+  assert.equal(res.ok, true);
+  assert.equal(room.phase, PHASES.DEFENSE);
+  assert.equal(Object.keys(room.game.votes).length, 0);
+  assert.equal(room.players[0].abilityUsed, true);
+
+  assert.equal(gameEngine.startVoting(room, null, 5000).ok, true);
+  assert.equal(room.phase, PHASES.VOTING);
+  assert.equal(gameEngine.triggerObjection(room, room.players[0].id, 5500).error, "ability_unavailable");
+  db.close();
+});
+
+test("Phantom survives first vote-out and Crown Witness triggers revenge phase", () => {
+  const { db, room } = setupRoomWithPlayers(["A", "B", "C", "D", "E"]);
+  gameEngine.startGame(room, db, 1000);
+
+  room.players[0].role = ROLES.PHANTOM;
+  room.players[0].faction = FACTIONS.RARE;
+  room.players[0].immunityUsed = false;
+  room.players[1].role = ROLES.IMPOSTOR;
+  room.players[1].faction = FACTIONS.IMPOSTOR;
+  room.players[2].role = ROLES.CROWN_WITNESS;
+  room.players[2].faction = FACTIONS.RARE;
+  room.players[3].role = ROLES.CIVILIAN;
+  room.players[3].faction = FACTIONS.CIVILIAN;
+  room.players[4].role = ROLES.CIVILIAN;
+  room.players[4].faction = FACTIONS.CIVILIAN;
+
+  gameEngine.startDiscussion(room, 2000);
+  gameEngine.startVoting(room, null, 3000);
+  for (const p of room.players) {
+    gameEngine.castVote(room, p.id, room.players[0].id, 3500);
+  }
+  const r1 = gameEngine.finalizeVoting(room, db, null, 4000);
+  assert.equal(r1.phase, PHASES.VOTE_RESULT);
+  assert.equal(room.players[0].alive, true);
+  assert.equal(room.players[0].immunityUsed, true);
+  assert.equal(room.game.lastVoteResult.immunityTriggered, true);
+
+  gameEngine.startNextRound(room, db, 5000);
+  gameEngine.startDiscussion(room, 6000);
+  gameEngine.startVoting(room, null, 7000);
+  for (const p of room.players) {
+    gameEngine.castVote(room, p.id, room.players[1].id, 7500);
+  }
+  const r2 = gameEngine.finalizeVoting(room, db, null, 8000);
+  assert.equal(r2.phase, PHASES.REVENGE);
+
+  gameEngine.submitRevengeGuess(room, room.players[1].id, room.players[2].id, db, 9000);
+  assert.equal(room.phase, PHASES.GAMEOVER);
+  assert.equal(room.game.gameover.winnerFaction, FACTIONS.IMPOSTOR);
+  assert.equal(room.game.gameover.winReason, "revenge_success");
+  db.close();
+});
+
+test("Time Master wins upon reaching target round and Copycat shares Idol victory", () => {
+  const { db, room } = setupRoomWithPlayers(["A", "B", "C", "D"]);
+  gameEngine.startGame(room, db, 1000);
+
+  room.players[0].role = ROLES.TIME_MASTER;
+  room.players[0].faction = FACTIONS.RARE;
+  room.players[0].roleData = { targetRound: 2 };
+  room.players[1].role = ROLES.COPYCAT;
+  room.players[1].faction = FACTIONS.RARE;
+  room.players[1].roleData = { idol: { id: room.players[0].id, name: room.players[0].name } };
+  room.players[2].role = ROLES.IMPOSTOR;
+  room.players[2].faction = FACTIONS.IMPOSTOR;
+  room.players[3].role = ROLES.CIVILIAN;
+  room.players[3].faction = FACTIONS.CIVILIAN;
+
+  gameEngine.startDiscussion(room, 2000);
+  gameEngine.startVoting(room, null, 3000);
+  gameEngine.finalizeVoting(room, db, null, 4000);
+
+  const next = gameEngine.startNextRound(room, db, 5000);
+  assert.equal(next.phase, PHASES.GAMEOVER);
+  assert.equal(room.game.gameover.winnerFaction, ROLES.TIME_MASTER);
+  assert.ok(room.game.gameover.winnerIds.includes(room.players[0].id));
+  assert.ok(room.game.gameover.winnerIds.includes(room.players[1].id));
+  db.close();
+});
+
+test("ends active game immediately when a player leaves and fewer than 3 remain", () => {
+  const { db, rm, room } = setupRoomWithPlayers(["A", "B", "C"]);
+  gameEngine.startGame(room, db, 1000);
+  const removed = rm.leaveRoom("s-2");
+  assert.ok(removed && removed.room);
+  const res = gameEngine.handlePlayerLeft(removed.room, removed.removed.id, db, 5000);
+  assert.equal(res.phase, PHASES.GAMEOVER);
+  assert.equal(room.phase, PHASES.GAMEOVER);
+  assert.equal(room.game.gameover.winReason, "not_enough_players");
+  assert.equal(room.game.gameover.stats.durationSeconds, 4);
+  db.close();
+});
