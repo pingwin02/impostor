@@ -160,7 +160,7 @@ export const EN_TRANSLATIONS = {
   reasonPhantom: "Phantom immunity triggered! Player survived their first vote-out.",
   voteBreakdown: "Vote breakdown",
   whoVotedTitle: "Who voted for whom",
-  showVoteDetailsLabel: "Show who voted for whom",
+  showVoteDetailsLabel: "Secret voting",
   abstainedLabel: "Abstained",
   votesShort: "votes",
   inquisitionBtn: "⚡ Inquisition!",

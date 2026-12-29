@@ -6,6 +6,8 @@ const TRANSLATIONS = {
   en: EN_TRANSLATIONS
 };
 
+const POLISH_ORPHAN_RE = /(?<=^|[\s(„"—–-])([aiouwzAIOUWZ]) +(?=\S)/g;
+
 export function createTranslator(lang) {
   const safeLang = lang === "en" ? "en" : "pl";
   const dict = TRANSLATIONS[safeLang];
@@ -18,6 +20,7 @@ export function createTranslator(lang) {
     if (typeof cur !== "string") {
       return key;
     }
-    return cur.replace(/\{(\w+)\}/g, (_, name) => (vars[name] !== undefined ? String(vars[name]) : ""));
+    const resolved = cur.replace(/\{(\w+)\}/g, (_, name) => (vars[name] !== undefined ? String(vars[name]) : ""));
+    return safeLang === "pl" ? resolved.replace(POLISH_ORPHAN_RE, "$1\u00A0") : resolved;
   };
 }

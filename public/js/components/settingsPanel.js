@@ -382,14 +382,14 @@ export function createSettingsPanel({
       el(
         "label",
         {
-          className: `pack-checkbox ${settings.showVoteDetails ? "active" : ""} ${!editable ? "disabled" : ""}`
+          className: `pack-checkbox ${!settings.showVoteDetails ? "active" : ""} ${!editable ? "disabled" : ""}`
         },
         [
           el("input", {
             type: "checkbox",
-            checked: Boolean(settings.showVoteDetails),
+            checked: !settings.showVoteDetails,
             disabled: !editable,
-            onChange: (e) => onChange({ showVoteDetails: e.target.checked })
+            onChange: (e) => onChange({ showVoteDetails: !e.target.checked })
           }),
           el("span", { text: t("showVoteDetailsLabel") })
         ]

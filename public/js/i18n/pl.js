@@ -161,7 +161,7 @@ export const PL_TRANSLATIONS = {
   reasonPhantom: "Immunitet Upiora zadziałał! Gracz przetrwał pierwsze głosowanie.",
   voteBreakdown: "Szczegóły głosowania",
   whoVotedTitle: "Kto na kogo głosował",
-  showVoteDetailsLabel: "Pokazuj, kto na kogo głosował",
+  showVoteDetailsLabel: "Głosowanie tajne",
   abstainedLabel: "Wstrzymał się",
   votesShort: "gł.",
   inquisitionBtn: "⚡ Inkwizycja!",
