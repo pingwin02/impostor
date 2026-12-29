@@ -3,7 +3,7 @@ export const PL_TRANSLATIONS = {
   heroSubtitle: "Imprezowa gra dedukcyjna • podawaj skojarzenia i odkryj, kto nie zna hasła",
   nicknameLabel: "Twój nick",
   nicknamePlaceholder: "Wpisz imię...",
-  hostGame: "Załóż grę (Gospodarz)",
+  hostGame: "Stwórz grę",
   joinGame: "Dołącz do gry",
   passAndPlay: "Gra na jednym urządzeniu",
   roomCodeLabel: "Kod pokoju (6 cyfr)",
