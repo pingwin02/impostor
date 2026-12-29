@@ -91,7 +91,7 @@ test("Infiltrator, Inspector, Analyst, and Spy receive accurate role intel", () 
   assert.ok([ROLES.INQUISITOR, ROLES.LAWYER, ROLES.INSPECTOR, ROLES.ANALYST].includes(targetRole));
 });
 
-test("assigns each special role at most once per game", () => {
+test("keeps special roles unique when base role is enabled", () => {
   const players = createMockPlayers(10);
   const settings = {
     ...DEFAULT_SETTINGS,
@@ -109,6 +109,28 @@ test("assigns each special role at most once per game", () => {
   assert.equal(roles.filter((r) => r === ROLES.PROVOKER).length, 1);
   assert.equal(roles.filter((r) => r === ROLES.IMPOSTOR).length, 2);
   assert.equal(roles.filter((r) => r === ROLES.CIVILIAN).length, 6);
+});
+
+test("allows repeating special roles when base role is disabled", () => {
+  const players = createMockPlayers(6);
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    impostorCount: 2,
+    enabledRoles: {
+      ...DEFAULT_SETTINGS.enabledRoles,
+      civilian: false,
+      impostor: false,
+      lawyer: true,
+      infiltrator: true
+    }
+  };
+  const assignments = assignRoles(players, settings, SAMPLE_WORD);
+  const roles = Array.from(assignments.values()).map((a) => a.role);
+
+  assert.equal(roles.filter((r) => r === ROLES.LAWYER).length, 4);
+  assert.equal(roles.filter((r) => r === ROLES.INFILTRATOR).length, 2);
+  assert.equal(roles.filter((r) => r === ROLES.CIVILIAN).length, 0);
+  assert.equal(roles.filter((r) => r === ROLES.IMPOSTOR).length, 0);
 });
 
 test("caps impostor count strictly below non-impostors", () => {

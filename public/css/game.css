@@ -302,6 +302,25 @@
     background-color 0.15s ease;
 }
 
+.role-toggle.role-toggle-wide {
+  grid-column: 1 / -1;
+}
+
+.preset-toggle {
+  border-left-width: 1px;
+}
+
+.preset-toggle.active {
+  border-color: var(--md-primary);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.preset-toggle.active .role-toggle-desc {
+  color: inherit;
+  opacity: 0.9;
+}
+
 .role-toggle.faction-civilian {
   background: color-mix(in srgb, var(--faction-civilian-bg) 18%, var(--md-surface-container-low));
   border-color: color-mix(in srgb, var(--faction-civilian-solid) 14%, var(--md-outline-variant));

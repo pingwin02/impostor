@@ -16,10 +16,12 @@ import { getSavedLocalSetup, saveLocalSetup, getSavedLocalSession, saveLocalSess
 import { playAddSound, playStartSound } from "../utils/sound.js";
 
 const DEFAULT_ROLES = {
+  civilian: true,
   inquisitor: false,
   lawyer: false,
   inspector: false,
   analyst: false,
+  impostor: true,
   provoker: false,
   demagogue: false,
   infiltrator: false,

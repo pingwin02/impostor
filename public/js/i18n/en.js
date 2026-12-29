@@ -40,7 +40,6 @@ export const EN_TRANSLATIONS = {
   customWordsPlaceholder: "Pizza | Lasagna\nKeys | Lock\nBicycle | Scooter",
   customWordsHint: "One word per line or comma-separated. For Paranoid, add a similar decoy after |.",
   customWordsCountLabel: "Custom words",
-  saveCustomWords: "Save custom words",
   gameLanguage: "Word Language",
   impostorCount: "Impostors",
   discussionLimit: "Discussion Limit",
@@ -49,17 +48,44 @@ export const EN_TRANSLATIONS = {
   secondsShort: "s",
   votingLimit: "Voting Time",
   timeMasterRound: "Time Master Round",
-  specialRoles: "Special Roles",
+  specialRoles: "Roles",
   selectAllRoles: "Add all",
   clearAllRoles: "Clear all",
   noSpecialRolesSelected: "None (Civilian & Impostor only)",
   paranoidLockedReason: "🔒 Locked: custom words are missing a similar decoy after | (e.g. Pizza | Lasagna).",
+  baseCivilianLockedReason: "🔒 Required when no other Civilian role is active.",
+  baseImpostorLockedReason: "🔒 Required when no other Impostor role is active.",
+  rolePresetsTitle: "Role Presets",
+  rolePresets: {
+    classic: {
+      name: "Classic (default)",
+      desc: "Civilian and Impostor only — fast, pure deduction."
+    },
+    courtroom: {
+      name: "Courtroom Drama",
+      desc: "Inquisition and Objection! High pressure, bluffs, and defense speeches."
+    },
+    espionage: {
+      name: "Spy Ring",
+      desc: "Information is power — inspections, faction counts, and infiltrators."
+    },
+    shadow: {
+      name: "Shadow Night",
+      desc: "Decoy words, Phantom immunity, secret targets, and Crown Witness."
+    },
+    chaos: {
+      name: "Total Chaos",
+      desc: "No base roles! Every player gets a special ability."
+    }
+  },
   factionCivilian: "🟢 Civilian Roles",
   factionImpostor: "🔴 Impostor Roles",
   factionRare: "🟣 Unique Roles",
   rolesDisclaimer:
     "At most 1 unique role from the purple pool can appear per game. " +
-    "Multiple other special roles can be active at once, without duplicates.",
+    "When the base Civilian or Impostor role is enabled, each enabled special role in that faction " +
+    "appears at most once and only the base role fills remaining slots and may repeat. " +
+    "When the base role is disabled, it cannot appear and the remaining enabled roles in that faction may repeat.",
   startGame: "Start Game",
   needMorePlayers: "At least 3 players required",
   round: "Round",

@@ -1,5 +1,11 @@
 const crypto = require("node:crypto");
-const { PHASES, DEFAULT_SETTINGS, TIMING } = require("../config/constants");
+const {
+  PHASES,
+  DEFAULT_SETTINGS,
+  TIMING,
+  BASIC_SPECIAL_CIVILIAN_ROLES,
+  SPECIAL_IMPOSTOR_ROLES
+} = require("../config/constants");
 const { allCustomWordsHaveDecoys } = require("../db/database");
 const { getMaxImpostors } = require("./roles");
 
@@ -108,6 +114,12 @@ function sanitizeSettings(current, patch, playerCount) {
   }
   if (next.categories.includes("custom") && !allCustomWordsHaveDecoys(next.customWords)) {
     next.enabledRoles.paranoid = false;
+  }
+  if (!BASIC_SPECIAL_CIVILIAN_ROLES.some((role) => next.enabledRoles[role])) {
+    next.enabledRoles.civilian = true;
+  }
+  if (!SPECIAL_IMPOSTOR_ROLES.some((role) => next.enabledRoles[role])) {
+    next.enabledRoles.impostor = true;
   }
   return next;
 }

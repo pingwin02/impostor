@@ -49,6 +49,21 @@ function getMaxImpostors(playerCount) {
   return Math.max(1, Math.min(5, Math.floor((playerCount - 1) / 2)));
 }
 
+function fillFactionSlots(slotCount, baseRole, baseEnabled, enabledSpecials, rng) {
+  const result = [];
+  if (!baseEnabled && enabledSpecials.length > 0) {
+    for (let i = 0; i < slotCount; i += 1) {
+      result.push(pickOne(enabledSpecials, rng));
+    }
+    return result;
+  }
+  const shuffledSpecials = shuffle(enabledSpecials, rng);
+  for (let i = 0; i < slotCount; i += 1) {
+    result.push(shuffledSpecials[i] || baseRole);
+  }
+  return result;
+}
+
 function assignRoles(players, settings, wordEntry, rng = Math.random) {
   const total = players.length;
   const maxImpostors = getMaxImpostors(total);
@@ -58,14 +73,14 @@ function assignRoles(players, settings, wordEntry, rng = Math.random) {
   const shuffledPlayers = shuffle(players, rng);
   const assignments = new Map();
 
-  const enabledSpecialImpostors = shuffle(
-    SPECIAL_IMPOSTOR_ROLES.filter((role) => Boolean(enabled[role])),
+  const enabledSpecialImpostors = SPECIAL_IMPOSTOR_ROLES.filter((role) => Boolean(enabled[role]));
+  const impostorRoles = fillFactionSlots(
+    impostorCount,
+    ROLES.IMPOSTOR,
+    enabled.impostor !== false,
+    enabledSpecialImpostors,
     rng
   );
-  const impostorRoles = [];
-  for (let i = 0; i < impostorCount; i += 1) {
-    impostorRoles.push(enabledSpecialImpostors[i] || ROLES.IMPOSTOR);
-  }
 
   const nonImpostorCount = total - impostorCount;
   const enabledRare = RARE_SPECIAL_ROLES.filter((role) => Boolean(enabled[role]));
@@ -75,14 +90,14 @@ function assignRoles(players, settings, wordEntry, rng = Math.random) {
   }
 
   const civilianSlots = nonImpostorCount - rareRoles.length;
-  const enabledSpecialCivilians = shuffle(
-    BASIC_SPECIAL_CIVILIAN_ROLES.filter((role) => Boolean(enabled[role])),
+  const enabledSpecialCivilians = BASIC_SPECIAL_CIVILIAN_ROLES.filter((role) => Boolean(enabled[role]));
+  const civilianRoles = fillFactionSlots(
+    civilianSlots,
+    ROLES.CIVILIAN,
+    enabled.civilian !== false,
+    enabledSpecialCivilians,
     rng
   );
-  const civilianRoles = [];
-  for (let i = 0; i < civilianSlots; i += 1) {
-    civilianRoles.push(enabledSpecialCivilians[i] || ROLES.CIVILIAN);
-  }
 
   const allRoles = shuffle([...impostorRoles, ...rareRoles, ...civilianRoles], rng);
   shuffledPlayers.forEach((player, idx) => {

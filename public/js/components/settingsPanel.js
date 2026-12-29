@@ -1,22 +1,5 @@
 import { el, scrollToAnchor } from "../utils/dom.js";
-
-const ROLE_GROUPS = [
-  {
-    key: "factionCivilian",
-    faction: "civilian",
-    roles: ["inquisitor", "lawyer", "inspector", "analyst"]
-  },
-  {
-    key: "factionImpostor",
-    faction: "impostor",
-    roles: ["provoker", "demagogue", "infiltrator", "spy"]
-  },
-  {
-    key: "factionRare",
-    faction: "rare",
-    roles: ["paranoid", "assassin", "crownWitness", "timeMaster", "copycat", "phantom"]
-  }
-];
+import { buildRolesSection } from "./rolesSelector.js";
 
 const DISCUSSION_OPTIONS = [0, 60, 120, 180, 300, 420, 600];
 const VOTING_OPTIONS = [10, 15, 20, 30, 45, 60];
@@ -336,15 +319,7 @@ export function createSettingsPanel({
               countBadge
             ]),
             textarea,
-            el("div", { className: "row space-between" }, [
-              el("span", { className: "muted", text: t("customWordsHint") }),
-              el("button", {
-                type: "button",
-                className: "btn btn-secondary btn-sm",
-                text: t("saveCustomWords"),
-                onClick: () => applySettingsPatch({ customWords: parseDraftCustomWords(textarea.value) })
-              })
-            ])
+            el("span", { className: "muted", text: t("customWordsHint") })
           ])
         );
       } else {
@@ -422,106 +397,16 @@ export function createSettingsPanel({
     );
   }
 
-  const selectedRoleChips = [];
-  for (const group of ROLE_GROUPS) {
-    for (const roleKey of group.roles) {
-      if (settings.enabledRoles && settings.enabledRoles[roleKey]) {
-        selectedRoleChips.push(
-          el("span", {
-            className: `badge badge-${group.faction}`,
-            text: t(`roles.${roleKey}.name`)
-          })
-        );
-      }
-    }
-  }
-  const roleSummaryChips =
-    selectedRoleChips.length > 0
-      ? selectedRoleChips
-      : [el("span", { className: "badge", text: t("noSpecialRolesSelected") })];
-
-  const rolesContainer = el("div", { className: "stack" }, [
-    buildAccordionButton({
-      title: `🎭 ${t("specialRoles")}`,
-      anchor: "roles",
-      expanded: rolesExpanded,
-      chips: rolesExpanded ? [] : roleSummaryChips,
-      onToggle: onToggleRoles
-    })
-  ]);
-
-  if (rolesExpanded) {
-    rolesContainer.appendChild(
-      el("div", { className: "banner banner-note muted" }, [
-        el("span", { className: "banner-note-icon", text: "ℹ️" }),
-        el("span", { className: "banner-note-text", text: t("rolesDisclaimer") })
-      ])
-    );
-    for (const group of ROLE_GROUPS) {
-      const selectableRoles = group.roles.filter((roleKey) => !(roleKey === "paranoid" && paranoidLocked));
-      const allGroupEnabled =
-        selectableRoles.length > 0 &&
-        selectableRoles.every((roleKey) => Boolean(settings.enabledRoles && settings.enabledRoles[roleKey]));
-      const groupHeader = el("div", { className: "role-group-header" }, [
-        el("div", { className: "role-group-title", text: t(group.key) }),
-        editable
-          ? el("button", {
-              type: "button",
-              className: "btn btn-ghost btn-xs",
-              text: allGroupEnabled ? t("clearAllRoles") : t("selectAllRoles"),
-              onClick: () => {
-                const nextRoles = { ...settings.enabledRoles };
-                for (const roleKey of selectableRoles) {
-                  nextRoles[roleKey] = !allGroupEnabled;
-                }
-                if (paranoidLocked) {
-                  nextRoles.paranoid = false;
-                }
-                applySettingsPatch({ enabledRoles: nextRoles });
-              }
-            })
-          : null
-      ]);
-      rolesContainer.appendChild(groupHeader);
-      const grid = el("div", { className: "role-grid" });
-      for (const roleKey of group.roles) {
-        const locked = roleKey === "paranoid" && paranoidLocked;
-        const isEnabled = !locked && Boolean(settings.enabledRoles && settings.enabledRoles[roleKey]);
-        const activeCls = isEnabled ? `active-${group.faction}` : "";
-        const lockedCls = locked ? "role-locked" : "";
-        grid.appendChild(
-          el(
-            "button",
-            {
-              type: "button",
-              className: `role-toggle faction-${group.faction} ${activeCls} ${lockedCls}`,
-              disabled: !editable || locked,
-              onClick: () => {
-                if (locked) {
-                  return;
-                }
-                applySettingsPatch({
-                  enabledRoles: {
-                    ...settings.enabledRoles,
-                    [roleKey]: !isEnabled
-                  }
-                });
-              }
-            },
-            [
-              el("span", {
-                className: "role-toggle-name",
-                text: `${locked ? "🔒 " : isEnabled ? "✓ " : ""}${t(`roles.${roleKey}.name`)}`
-              }),
-              el("span", { className: "role-toggle-desc", text: t(`roles.${roleKey}.desc`) }),
-              locked ? el("span", { className: "role-locked-reason", text: t("paranoidLockedReason") }) : null
-            ]
-          )
-        );
-      }
-      rolesContainer.appendChild(grid);
-    }
-  }
+  const rolesContainer = buildRolesSection({
+    settings,
+    editable,
+    paranoidLocked,
+    rolesExpanded,
+    onToggleRoles,
+    applySettingsPatch,
+    buildAccordionButton,
+    t
+  });
 
   const timeMasterField =
     settings.enabledRoles && settings.enabledRoles.timeMaster && showTimers

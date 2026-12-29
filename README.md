@@ -1,5 +1,7 @@
 # Impostor
 
+![Impostor](./public/og-image.png)
+
 🎭 Mobile-first social deduction party game built with Node.js, Express, Socket.IO, and SQLite (`node:sqlite`). Supports online multiplayer rooms with 6-digit codes & shareable invite links as well as a single-device Pass & Play mode.
 
 ## Features

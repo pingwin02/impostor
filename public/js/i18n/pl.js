@@ -40,7 +40,6 @@ export const PL_TRANSLATIONS = {
   customWordsPlaceholder: "Pizza | Lazania\nKlucze | Zamek\nRower | Hulajnoga",
   customWordsHint: "Każde hasło w nowej linii lub po przecinku. Dla Paranoika dodaj podobne hasło po znaku |.",
   customWordsCountLabel: "Własnych haseł",
-  saveCustomWords: "Zapisz własne hasła",
   gameLanguage: "Język haseł",
   impostorCount: "Liczba Impostorów",
   discussionLimit: "Limit dyskusji",
@@ -49,17 +48,45 @@ export const PL_TRANSLATIONS = {
   secondsShort: "s",
   votingLimit: "Czas głosowania",
   timeMasterRound: "Runda Mistrza Czasu",
-  specialRoles: "Role specjalne",
+  specialRoles: "Role",
   selectAllRoles: "Dodaj wszystkie",
   clearAllRoles: "Odznacz wszystkie",
   noSpecialRolesSelected: "Brak (tylko Cywil i Impostor)",
   paranoidLockedReason: "🔒 Zablokowana: własne hasła nie zawierają podobnego hasła po znaku | (np. Pizza | Lazania).",
+  baseCivilianLockedReason: "🔒 Wymagana, gdy brak innych ról Cywila.",
+  baseImpostorLockedReason: "🔒 Wymagana, gdy brak innych ról Impostora.",
+  rolePresetsTitle: "Presety ról",
+  rolePresets: {
+    classic: {
+      name: "Klasyk (domyślny)",
+      desc: "Tylko Cywil i Impostor — szybka, czysta rozgrywka."
+    },
+    courtroom: {
+      name: "Sąd Najwyższy",
+      desc: "Inkwizycja i Sprzeciw! Dużo blefu, presji i mów obronnych."
+    },
+    espionage: {
+      name: "Siatka Szpiegów",
+      desc: "Informacja to potęga — tropienie, podział frakcji i podsłuchy."
+    },
+    shadow: {
+      name: "Noc Cieni",
+      desc: "Fałszywe hasła, immunitet Upiora, tajne cele i Świadek Koronny."
+    },
+    chaos: {
+      name: "Totalny Chaos",
+      desc: "Zero zwykłych ról! Każda osoba dostaje specjalną zdolność."
+    }
+  },
   factionCivilian: "🟢 Role Cywili",
   factionImpostor: "🔴 Role Impostorów",
   factionRare: "🟣 Role Unikatowe",
   rolesDisclaimer:
     "W jednej rozgrywce może wystąpić maksymalnie jedna rola unikatowa (z fioletowej puli). " +
-    "Pozostałe role specjalne można włączyć jednocześnie, jednak każda z nich pojawi się tylko raz.",
+    "Gdy bazowa rola Cywila lub Impostora jest włączona, każda włączona rola specjalna z tej frakcji " +
+    "pojawi się maksymalnie raz, a pozostałe miejsca uzupełni i może się powtarzać tylko rola bazowa. " +
+    "Po wyłączeniu Cywila lub Impostora dana rola bazowa nie pojawi się wcale, a pozostałe włączone " +
+    "role tej frakcji mogą się powtarzać.",
   startGame: "Rozpocznij grę",
   needMorePlayers: "Wymagane minimum 3 osoby",
   round: "Runda",

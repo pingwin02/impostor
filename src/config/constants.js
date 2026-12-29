@@ -59,10 +59,12 @@ const DEFAULT_SETTINGS = {
   showVoteDetails: false,
   timeMasterTargetRound: 3,
   enabledRoles: {
+    civilian: true,
     inquisitor: false,
     lawyer: false,
     inspector: false,
     analyst: false,
+    impostor: true,
     provoker: false,
     demagogue: false,
     infiltrator: false,
