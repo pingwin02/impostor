@@ -10,6 +10,7 @@ export function renderTopBarView({
   onGoHome,
   onToggleSound,
   onOpenHelp,
+  onOpenStats,
   onToggleTheme,
   onToggleLang,
   onToggleFullscreen
@@ -68,6 +69,18 @@ export function renderTopBarView({
     onClick: onToggleLang
   });
 
+  const statsBtn = el(
+    "button",
+    {
+      type: "button",
+      className: "btn-icon",
+      title: t("statsGlobalTitle"),
+      "aria-label": t("statsGlobalTitle"),
+      onClick: onOpenStats
+    },
+    [createSvgIcon("stats")]
+  );
+
   const fsBtn = el(
     "button",
     {
@@ -81,5 +94,7 @@ export function renderTopBarView({
   );
 
   container.appendChild(brand);
-  container.appendChild(el("div", { className: "top-actions" }, [soundBtn, helpBtn, themeBtn, langBtn, fsBtn]));
+  container.appendChild(
+    el("div", { className: "top-actions" }, [soundBtn, helpBtn, themeBtn, statsBtn, langBtn, fsBtn])
+  );
 }

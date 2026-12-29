@@ -76,6 +76,10 @@ export const PL_TRANSLATIONS = {
     chaos: {
       name: "Totalny Chaos",
       desc: "Zero zwykłych ról! Każda osoba dostaje specjalną zdolność."
+    },
+    custom: {
+      name: "Własny",
+      desc: "Ręcznie dobrana kombinacja ról."
     }
   },
   factionCivilian: "🟢 Role Cywili",
@@ -220,6 +224,22 @@ export const PL_TRANSLATIONS = {
   statActiveTime: "Czas gry",
   statRounds: "Rundy",
   statVotes: "Głosy",
+  statsGlobalTitle: "Statystyki globalne",
+  statsLoading: "Ładowanie statystyk...",
+  statsError: "Nie udało się pobrać statystyk.",
+  statsEmpty: "Brak jeszcze zakończonych gier.",
+  statsTotalGames: "Rozegrane gry",
+  statsTotalTime: "Łączny czas",
+  statsAvgPlayers: "Śr. graczy",
+  statsModeOnline: "W trybie wielu urządzeń",
+  statsModeLocal: "W trybie jednego urządzenia",
+  statsWinsTitle: "Wygrane frakcji",
+  statsFactionCivilian: "Cywile",
+  statsFactionImpostor: "Impostorzy",
+  statsFactionAssassin: "Skrytobójca",
+  statsFactionTimeMaster: "Mistrz Czasu",
+  statsTopCategories: "Najpopularniejsze kategorie",
+  statsTopPresets: "Najpopularniejsze presety",
   decoyWordLabel: "Fałszywe hasło Paranoika",
   rolesRevealTitle: "Ujawnienie ról",
   winnerTag: "Zwycięzca",

@@ -105,7 +105,8 @@ function finishLocalGame(local, onRerender, outcome = null) {
       winnerFaction: local.winnerFaction,
       durationSeconds: local.durationSeconds,
       roundsPlayed: local.round || 1,
-      playerCount: local.deal.players.length
+      playerCount: local.deal.players.length,
+      enabledRoles: local.settings.enabledRoles
     })
   }).catch(() => {});
 }

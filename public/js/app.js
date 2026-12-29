@@ -34,6 +34,7 @@ import { renderGameView } from "./views/gameView.js";
 import { renderGameoverView } from "./views/gameoverView.js";
 import { createLocalPlayState, renderLocalPlayView } from "./views/localPlayView.js";
 import { openHowToPlayModal } from "./components/helpModal.js";
+import { openGlobalStatsModal } from "./components/statsModal.js";
 import { renderTopBarView } from "./components/topBar.js";
 
 const topBar = document.getElementById("top-bar");
@@ -176,6 +177,7 @@ function renderTopBar() {
       renderTopBar();
     },
     onOpenHelp: () => openHowToPlayModal(t),
+    onOpenStats: () => openGlobalStatsModal(t, store.lang),
     onToggleTheme: () => {
       store.theme = store.theme === "dark" ? "light" : "dark";
       saveTheme(store.theme);

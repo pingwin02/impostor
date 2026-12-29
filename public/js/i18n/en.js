@@ -76,6 +76,10 @@ export const EN_TRANSLATIONS = {
     chaos: {
       name: "Total Chaos",
       desc: "No base roles! Every player gets a special ability."
+    },
+    custom: {
+      name: "Custom",
+      desc: "Custom combination of roles."
     }
   },
   factionCivilian: "🟢 Civilian Roles",
@@ -218,6 +222,22 @@ export const EN_TRANSLATIONS = {
   statActiveTime: "Play Time",
   statRounds: "Rounds",
   statVotes: "Votes",
+  statsGlobalTitle: "Global Stats",
+  statsLoading: "Loading stats...",
+  statsError: "Failed to load stats.",
+  statsEmpty: "No completed games yet.",
+  statsTotalGames: "Games Played",
+  statsTotalTime: "Total Time",
+  statsAvgPlayers: "Avg Players",
+  statsModeOnline: "Multi-device mode",
+  statsModeLocal: "One-device mode",
+  statsWinsTitle: "Faction Wins",
+  statsFactionCivilian: "Civilians",
+  statsFactionImpostor: "Impostors",
+  statsFactionAssassin: "Assassin",
+  statsFactionTimeMaster: "Time Master",
+  statsTopCategories: "Top Categories",
+  statsTopPresets: "Top Presets",
   decoyWordLabel: "Paranoid Decoy Word",
   rolesRevealTitle: "Role Reveal",
   winnerTag: "Winner",

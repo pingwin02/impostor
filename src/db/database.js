@@ -21,6 +21,13 @@ function ensureEmojiColumn(db) {
   }
 }
 
+function ensureRolePresetColumn(db) {
+  const columns = db.prepare("PRAGMA table_info(match_history)").all();
+  if (!columns.some((col) => col.name === "role_preset")) {
+    db.exec("ALTER TABLE match_history ADD COLUMN role_preset TEXT NOT NULL DEFAULT 'classic'");
+  }
+}
+
 function upsertPackDefinitions(db) {
   const activeSlugs = PACK_DEFINITIONS.map((pack) => pack.slug);
   const placeholders = activeSlugs.map(() => "?").join(", ");
@@ -100,11 +107,13 @@ function createDatabase(dbPath) {
       duration_seconds INTEGER NOT NULL,
       rounds_played INTEGER NOT NULL,
       player_count INTEGER NOT NULL,
+      role_preset TEXT NOT NULL DEFAULT 'classic',
       created_at TEXT NOT NULL
     );
   `);
 
   ensureEmojiColumn(db);
+  ensureRolePresetColumn(db);
   upsertPackDefinitions(db);
 
   function getDbCandidates(packSlugs, safeLang) {
@@ -229,8 +238,8 @@ function createDatabase(dbPath) {
         `INSERT INTO match_history (
           room_code, mode, language, category, secret_word,
           winner_faction, win_reason, duration_seconds,
-          rounds_played, player_count, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          rounds_played, player_count, role_preset, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );
       stmt.run(
         summary.roomCode || "LOCAL",
@@ -243,12 +252,89 @@ function createDatabase(dbPath) {
         Math.max(0, Math.round(summary.durationSeconds || 0)),
         summary.roundsPlayed || 1,
         summary.playerCount || 0,
+        summary.rolePreset || "classic",
         new Date().toISOString()
       );
     },
     getStats() {
-      const total = db.prepare("SELECT COUNT(*) AS count FROM match_history").get();
-      return { totalMatches: Number(total ? total.count : 0) };
+      const totals = db
+        .prepare(
+          `SELECT
+            COUNT(*) AS total_matches,
+            COALESCE(SUM(duration_seconds), 0) AS total_seconds,
+            COALESCE(AVG(player_count), 0) AS avg_players,
+            COALESCE(AVG(rounds_played), 0) AS avg_rounds
+          FROM match_history`
+        )
+        .get();
+
+      const modeRows = db.prepare("SELECT mode, COUNT(*) AS count FROM match_history GROUP BY mode").all();
+      const modes = { online: 0, local: 0 };
+      for (const row of modeRows) {
+        if (row.mode === "online" || row.mode === "local") {
+          modes[row.mode] = Number(row.count || 0);
+        }
+      }
+
+      const factionRows = db
+        .prepare("SELECT winner_faction, COUNT(*) AS count FROM match_history GROUP BY winner_faction")
+        .all();
+      const winsByFaction = { civilian: 0, impostor: 0, assassin: 0, timeMaster: 0 };
+      for (const row of factionRows) {
+        if (Object.prototype.hasOwnProperty.call(winsByFaction, row.winner_faction)) {
+          winsByFaction[row.winner_faction] = Number(row.count || 0);
+        }
+      }
+
+      const catRows = db
+        .prepare(
+          `SELECT
+            m.category AS slug,
+            COUNT(*) AS count,
+            p.emoji AS emoji,
+            p.name_pl AS name_pl,
+            p.name_en AS name_en
+          FROM match_history m
+          LEFT JOIN word_packs p ON p.slug = m.category
+          GROUP BY m.category
+          ORDER BY count DESC
+          LIMIT 5`
+        )
+        .all();
+
+      const topCategories = catRows.map((row) => ({
+        slug: row.slug,
+        emoji: row.emoji || "🎲",
+        namePl: row.name_pl || row.slug,
+        nameEn: row.name_en || row.slug,
+        count: Number(row.count || 0)
+      }));
+
+      const presetRows = db
+        .prepare(
+          `SELECT role_preset AS id, COUNT(*) AS count
+           FROM match_history
+           GROUP BY role_preset
+           ORDER BY count DESC
+           LIMIT 5`
+        )
+        .all();
+
+      const topPresets = presetRows.map((row) => ({
+        id: row.id || "classic",
+        count: Number(row.count || 0)
+      }));
+
+      return {
+        totalMatches: Number(totals ? totals.total_matches : 0),
+        totalPlaySeconds: Number(totals ? totals.total_seconds : 0),
+        averagePlayers: Math.round(Number(totals ? totals.avg_players : 0) * 10) / 10,
+        averageRounds: Math.round(Number(totals ? totals.avg_rounds : 0) * 10) / 10,
+        modes,
+        winsByFaction,
+        topCategories,
+        topPresets
+      };
     },
     close() {
       db.close();

@@ -88,6 +88,35 @@ const TIMING = {
   MAX_PLAYERS: 20
 };
 
+const ROLE_PRESET_DEFINITIONS = [
+  { id: "classic", enabled: [ROLES.CIVILIAN, ROLES.IMPOSTOR] },
+  {
+    id: "courtroom",
+    enabled: [ROLES.CIVILIAN, ROLES.INQUISITOR, ROLES.LAWYER, ROLES.IMPOSTOR, ROLES.PROVOKER, ROLES.DEMAGOGUE]
+  },
+  {
+    id: "espionage",
+    enabled: [ROLES.CIVILIAN, ROLES.INSPECTOR, ROLES.ANALYST, ROLES.IMPOSTOR, ROLES.INFILTRATOR, ROLES.SPY]
+  },
+  {
+    id: "shadow",
+    enabled: [
+      ROLES.CIVILIAN,
+      ROLES.INSPECTOR,
+      ROLES.IMPOSTOR,
+      ROLES.INFILTRATOR,
+      ROLES.PARANOID,
+      ROLES.ASSASSIN,
+      ROLES.CROWN_WITNESS,
+      ROLES.PHANTOM
+    ]
+  },
+  {
+    id: "chaos",
+    enabled: [...BASIC_SPECIAL_CIVILIAN_ROLES, ...SPECIAL_IMPOSTOR_ROLES, ...RARE_SPECIAL_ROLES]
+  }
+];
+
 module.exports = {
   APP_VERSION,
   PHASES,
@@ -96,6 +125,7 @@ module.exports = {
   BASIC_SPECIAL_CIVILIAN_ROLES,
   SPECIAL_IMPOSTOR_ROLES,
   RARE_SPECIAL_ROLES,
+  ROLE_PRESET_DEFINITIONS,
   DEFAULT_SETTINGS,
   TIMING
 };

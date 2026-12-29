@@ -36,6 +36,11 @@ export function createSvgIcon(name) {
     fullscreen: [
       ["path", { d: "M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3" }],
       ["path", { d: "M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" }]
+    ],
+    stats: [
+      ["line", { x1: "18", y1: "20", x2: "18", y2: "10" }],
+      ["line", { x1: "12", y1: "20", x2: "12", y2: "4" }],
+      ["line", { x1: "6", y1: "20", x2: "6", y2: "14" }]
     ]
   };
 

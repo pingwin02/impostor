@@ -1,7 +1,7 @@
 const crypto = require("node:crypto");
 const express = require("express");
 const { APP_VERSION, TIMING, ROLES } = require("../config/constants");
-const { assignRoles, getSecretCardView, pickOne } = require("../game/roles");
+const { assignRoles, detectRolePreset, getSecretCardView, pickOne } = require("../game/roles");
 const { sanitizeName } = require("../game/roomManager");
 const { allCustomWordsHaveDecoys } = require("../db/database");
 
@@ -21,6 +21,13 @@ function createApiRouter(db, roomManager) {
     res.json({
       version: APP_VERSION,
       packs: db.getPacks(lang),
+      stats: db.getStats()
+    });
+  });
+
+  router.get("/stats", (req, res) => {
+    res.json({
+      ok: true,
       stats: db.getStats()
     });
   });
@@ -100,7 +107,8 @@ function createApiRouter(db, roomManager) {
       winReason: String(body.winReason || "local_ended"),
       durationSeconds: Number(body.durationSeconds) || 0,
       roundsPlayed: Number(body.roundsPlayed) || 1,
-      playerCount: Number(body.playerCount) || 0
+      playerCount: Number(body.playerCount) || 0,
+      rolePreset: detectRolePreset(body.enabledRoles)
     });
     res.json({ ok: true });
   });

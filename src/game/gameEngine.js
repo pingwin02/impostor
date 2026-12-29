@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
 const { PHASES, FACTIONS, ROLES, TIMING } = require("../config/constants");
-const { assignRoles, getRoleMeta, pickOne } = require("./roles");
+const { assignRoles, detectRolePreset, getRoleMeta, pickOne } = require("./roles");
 const { evaluateAfterVote, evaluateOnNewRound, resolveWinners } = require("./winConditions");
 const { buildClientState } = require("./stateView");
 const { addPlayerNote, updatePlayerNote, deletePlayerNote } = require("./notes");
@@ -477,7 +477,8 @@ function finishGame(room, outcome, db, now = Date.now()) {
       winReason: outcome.winReason,
       durationSeconds,
       roundsPlayed: room.game.round,
-      playerCount: room.players.length
+      playerCount: room.players.length,
+      rolePreset: detectRolePreset(room.settings.enabledRoles)
     });
   }
 }

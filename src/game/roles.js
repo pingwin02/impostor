@@ -3,7 +3,9 @@ const {
   ROLES,
   BASIC_SPECIAL_CIVILIAN_ROLES,
   SPECIAL_IMPOSTOR_ROLES,
-  RARE_SPECIAL_ROLES
+  RARE_SPECIAL_ROLES,
+  ROLE_PRESET_DEFINITIONS,
+  DEFAULT_SETTINGS
 } = require("../config/constants");
 
 const ROLE_META = {
@@ -185,12 +187,29 @@ function getSecretCardView(assignment, wordEntry) {
   };
 }
 
+function detectRolePreset(enabledRoles) {
+  const safe = enabledRoles && typeof enabledRoles === "object" ? enabledRoles : {};
+  const allKeys = Object.keys(DEFAULT_SETTINGS.enabledRoles);
+  for (const preset of ROLE_PRESET_DEFINITIONS) {
+    const expected = new Set(preset.enabled);
+    const matches = allKeys.every((key) => {
+      const actual = key === ROLES.CIVILIAN || key === ROLES.IMPOSTOR ? safe[key] !== false : Boolean(safe[key]);
+      return actual === expected.has(key);
+    });
+    if (matches) {
+      return preset.id;
+    }
+  }
+  return "custom";
+}
+
 module.exports = {
   ROLE_META,
   shuffle,
   pickOne,
   getRoleMeta,
   getMaxImpostors,
+  detectRolePreset,
   assignRoles,
   getSecretCardView
 };
