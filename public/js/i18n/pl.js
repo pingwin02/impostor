@@ -85,12 +85,13 @@ export const PL_TRANSLATIONS = {
   factionCivilian: "🟢 Role Cywili",
   factionImpostor: "🔴 Role Impostorów",
   factionRare: "🟣 Role Unikatowe",
-  rolesDisclaimer:
-    "W jednej rozgrywce może wystąpić maksymalnie jedna rola unikatowa (z fioletowej puli). " +
-    "Gdy bazowa rola Cywila lub Impostora jest włączona, każda włączona rola specjalna z tej frakcji " +
-    "pojawi się maksymalnie raz, a pozostałe miejsca uzupełni i może się powtarzać tylko rola bazowa. " +
-    "Po wyłączeniu Cywila lub Impostora dana rola bazowa nie pojawi się wcale, a pozostałe włączone " +
-    "role tej frakcji mogą się powtarzać.",
+  rolesDisclaimerBase:
+    "Gdy bazowa rola Cywila lub Impostora jest włączona, każda włączona rola specjalna " +
+    "z tej frakcji pojawi się maksymalnie raz, a pozostałe miejsca uzupełni i może się powtarzać tylko rola bazowa. " +
+    "Po jej wyłączeniu rola bazowa nie pojawi się wcale, a pozostałe włączone role tej frakcji mogą się powtarzać.",
+  rolesDisclaimerRare:
+    "W jednej rozgrywce może wystąpić maksymalnie jedna rola z fioletowej puli — " +
+    "bez względu na to, ile z nich jest zaznaczonych.",
   startGame: "Rozpocznij grę",
   needMorePlayers: "Wymagane minimum 3 osoby",
   round: "Runda",
@@ -176,34 +177,166 @@ export const PL_TRANSLATIONS = {
   close: "Zamknij",
   gotIt: "Rozumiem!",
   howToPlayTitle: "Jak grać?",
+  helpTabRules: "Zasady",
+  helpTabFlow: "Przebieg",
+  helpTabRoles: "Role",
+  helpTabPacks: "Słowa",
+  helpPacksIntro:
+    "Możesz zaznaczyć jeden lub kilka zestawów jednocześnie albo dodać własne hasła " +
+    "(z opcjonalnym fałszywym słowem dla Paranoika po znaku |).",
+  helpExamplesLabel: "Przykłady",
   howToPlayGoalTitle: "Cel gry",
   howToPlayGoalDesc:
-    "Wszyscy Cywile znają to samo tajne hasło. Impostorzy go nie znają i muszą udawać, że wiedzą o co chodzi.",
+    "Wszyscy Cywile znają to samo tajne hasło. Impostorzy go nie znają — muszą wtopić się w rozmowę, " +
+    "nie wzbudzać podejrzeń i spróbować odgadnąć hasło.",
   howToPlayCircleTitle: "Kółko skojarzeń",
   howToPlayCircleDesc:
     "Kliknij kartę, aby podejrzeć swoją rolę i hasło, a potem schowaj przyciskiem „Schowaj”. Losowa osoba zaczyna, " +
     "a następnie zgodnie z ruchem wskazówek zegara każdy mówi jedno słowo związane z hasłem — nie za bliskie, " +
-    "żeby Impostor nie zgadł. W trakcie możesz zapisywać notatki.",
+    "żeby Impostor nie zgadł. Wpisane skojarzenia są widoczne od razu w „Sugestiach graczy”.",
   howToPlayDiscussionTitle: "Dyskusja",
   howToPlayDiscussionDesc:
-    "Po rundzie skojarzeń zaczyna się dyskusja. Możecie podejrzeć notatki innych graczy i razem ustalić, " +
-    "kto brzmi podejrzanie.",
+    "Po rundzie skojarzeń zaczyna się dyskusja. Przejrzyjcie „Sugestie graczy” pogrupowane według rund " +
+    "i razem ustalcie, kto brzmi podejrzanie. Gospodarz może poprawiać lub uzupełniać brakujące wpisy.",
   howToPlayVotingTitle: "Tajne głosowanie",
   howToPlayVotingDesc:
-    "Każdy oddaje tajny głos (można wstrzymać się lub zagłosować na siebie). Osoba z największą liczbą głosów " +
-    "odpada, a jej rola zostaje ujawniona. W przypadku remisu nikt nie odpada.",
+    "Każdy oddaje tajny głos (można wstrzymać się lub zagłosować na siebie). W trakcie głosowania widać " +
+    "podgląd „Sugestii graczy” tylko do odczytu. Osoba z największą liczbą głosów odpada, a jej rola " +
+    "zostaje ujawniona. W przypadku remisu nikt nie odpada.",
+  howToPlayAbilitiesTitle: "Zdolności i Faza Zemsty",
+  howToPlayAbilitiesDesc:
+    "„Inkwizycja!” działa podczas kółka skojarzeń (zmusza gracza do drugiego słowa), a „Sprzeciw!” " +
+    "wyłącznie podczas głosowania (anuluje je i daje mowę obronną). Przyciski zdolności ukryte są " +
+    "wewnątrz karty roli. Jeśli w grze był Świadek Koronny i wszyscy Impostorzy odpadną, dostają oni " +
+    "30 sekund na wskazanie Świadka i kradzież zwycięstwa.",
   howToPlayWinTitle: "Kiedy kończy się gra?",
   howToPlayWinDesc:
     "Cywile wygrywają, gdy wygłosują wszystkich Impostorów. Impostorzy wygrywają, jeśli odgadną dokładne " +
     "hasło lub osiągną przewagę liczebną przy stole.",
   howToPlayRolesTitle: "Role specjalne",
   howToPlayRolesDesc:
-    "Domyślnie gra toczy się tylko z Cywilami i Impostorami. Gospodarz może włączyć dodatkowe role " +
-    "(z fioletowej puli maksymalnie jedna rola unikatowa na grę).",
+    "Domyślnie gra toczy się tylko z Cywilami i Impostorami. Gospodarz może włączyć dodatkowe role lub presety.",
   howToPlayLocalTitle: "Gra na jednym urządzeniu",
   howToPlayLocalDesc:
-    "Dodajcie graczy i przekazujcie urządzenie po kolei, żeby każdy podejrzał swoją kartę. Po powrocie do " +
-    "Gospodarza możecie zapisywać skojarzenia każdego gracza i na koniec ujawnić role.",
+    "Dodajcie graczy zgodnie z ruchem wskazówek zegara i przekazujcie urządzenie po kolei, żeby każdy " +
+    "przeciągnął kartę w górę i podejrzał swoją rolę. Potem zapisujcie skojarzenia, przeprowadźcie dyskusję, " +
+    "zagłosujcie na jednym ekranie i zobaczcie zwycięzcę.",
+  helpRoleMeta: {
+    civilian: "Zna hasło",
+    inquisitor: "Zna hasło • Kółko skojarzeń",
+    lawyer: "Zna hasło • Głosowanie",
+    inspector: "Zna hasło • Pasywna",
+    analyst: "Zna hasło • Pasywna",
+    impostor: "Nie zna hasła",
+    provoker: "Nie zna hasła • Kółko skojarzeń",
+    demagogue: "Nie zna hasła • Głosowanie",
+    infiltrator: "Zna kategorię",
+    spy: "Nie zna hasła • Pasywna",
+    paranoid: "Fałszywe hasło",
+    assassin: "Zna hasło • Solo",
+    crownWitness: "Zna Impostorów",
+    timeMaster: "Zna hasło • Solo",
+    copycat: "Zna hasło • Idol",
+    phantom: "Nie zna hasła • Immunitet"
+  },
+  helpRoles: {
+    civilian:
+      "Podstawowa rola drużyny Cywili. Zna prawdziwe hasło. Podczas kółka podaje skojarzenie na tyle jasne, " +
+      "by przekonać innych Cywili, ale nie na tyle oczywiste, by pomóc Impostorowi. Wygrywa z Cywilami.",
+    inquisitor:
+      "Zna prawdziwe hasło. Raz na grę podczas kółka skojarzeń może otworzyć swoją kartę i użyć „Inkwizycji!”, " +
+      "wskazując dowolnego żywego gracza, który musi natychmiast podać drugie skojarzenie.",
+    lawyer:
+      "Zna prawdziwe hasło. Raz na grę wyłącznie podczas głosowania może otworzyć kartę i zgłosić „Sprzeciw!”. " +
+      "Anuluje wtedy bieżące głosowanie, otwiera krótką mowę obronną i wymusza ponowne głosowanie.",
+    inspector:
+      "Zna prawdziwe hasło. Na początku gry automatycznie poznaje imię jednego innego gracza, " +
+      "który na 100% należy do frakcji Cywili. Użyj tej wiedzy, by budować zaufanie.",
+    analyst:
+      "Zna prawdziwe hasło. Na swojej karcie widzi dokładny podział stołu na frakcje " +
+      "(ilu jest Cywili, ilu Impostorów i czy przy stole jest rola Unikatowa). Łatwo wykryje blef.",
+    impostor:
+      "Podstawowa rola Impostorów. Nie zna hasła — musi uważnie słuchać skojarzeń innych i udawać, " +
+      "że je rozumie. Wygrywa natychmiast po odgadnięciu dokładnego hasła albo gdy Impostorzy zrównają się " +
+      "lub przeważą liczebnie pozostałych graczy.",
+    provoker:
+      "Impostor z aktywną zdolnością. Nie zna hasła. Raz na grę podczas kółka skojarzeń może użyć " +
+      "„Inkwizycji!” (identycznie jak Inkwizytor), żeby wycisnąć więcej podpowiedzi albo zbudować sobie alibi.",
+    demagogue:
+      "Impostor z aktywną zdolnością. Nie zna hasła. Raz na grę wyłącznie podczas głosowania może zgłosić " +
+      "„Sprzeciw!”, aby anulować głosowanie, dać mowę obronną i uratować siebie lub sojusznika.",
+    infiltrator:
+      "Nie zna dokładnego hasła, ale na swojej karcie od początku widzi jego kategorię (np. Jedzenie, Transport). " +
+      "Dzięki temu dużo łatwiej podać wiarygodne pierwsze skojarzenie.",
+    spy:
+      "Nie zna hasła. Na początku gry poznaje imię jednego gracza ze specjalną rolą Cywila " +
+      "(Inkwizytor, Adwokat, Inspektor lub Analityk), co pomaga ocenić, kto stanowi największe zagrożenie.",
+    paranoid:
+      "Na swojej karcie widzi rolę „Cywil”, ale zamiast prawdziwego hasła dostaje podobne, fałszywe słowo " +
+      "(np. Lazania zamiast Pizza). Wygrywa razem z Cywilami, choć łatwo może się zdradzić.",
+    assassin:
+      "Zna hasło i otrzymuje losowego gracza jako swój tajny cel. Wygrywa samodzielnie natychmiast, " +
+      "gdy stół wygłosuje dokładnie tego gracza (przed wygraną innej frakcji).",
+    crownWitness:
+      "Zna hasło oraz tożsamość wszystkich Impostorów przy stole. Jeśli Cywile wygłosują wszystkich Impostorów, " +
+      "rozpoczyna się 30-sekundowa Faza Zemsty — Impostorzy mogą ukraść wygraną, jeśli trafnie wskażą Świadka.",
+    timeMaster:
+      "Zna hasło. Ma przypisaną docelową rundę (ustawianą w lobby, domyślnie Runda 3). " +
+      "Wygrywa samodzielnie, jeśli przeżyje i gra wejdzie w tę rundę.",
+    copycat:
+      "Zna hasło i dostaje swojego losowego Idola. Nie ma własnego warunku zwycięstwa — po cichu wygrywa " +
+      "dokładnie wtedy, kiedy wygrywa jego Idol (niezależnie od frakcji Idola).",
+    phantom:
+      "Nie zna hasła (należy do puli unikatowej). Jest odporny na pierwsze wygłosowanie — gdy dostanie " +
+      "najwięcej głosów, immunitet ratuje go i nikt nie odpada. Wygrywa, jeśli przetrwa żywy do końca gry."
+  },
+  helpPacks: {
+    holidays: {
+      name: "Świąteczne",
+      desc: "Tradycje, potrawy, ozdoby i uroczystości z całego roku — od Bożego Narodzenia po urodziny.",
+      examples: "Choinka, Prezenty, Wigilia, Pisanka, Fajerwerki"
+    },
+    wildlife: {
+      name: "Dzikie życie",
+      desc: "Zwierzęta, siedliska i zjawiska natury z różnych zakątków świata.",
+      examples: "Lew, Sawanna, Dżungla, Pustynia"
+    },
+    food: {
+      name: "Jedzenie",
+      desc: "Popularne dania, przekąski, desery i przysmaki znane z kuchni całego świata.",
+      examples: "Pizza, Burger, Frytki, Sushi"
+    },
+    daily: {
+      name: "Życie codzienne",
+      desc: "Zwykłe czynności, domowe obowiązki i rutyny, które zna każdy.",
+      examples: "Zakupy, Sprzątanie, Pranie, Prasowanie"
+    },
+    health: {
+      name: "Ciało i zdrowie",
+      desc: "Narządy, części ciała oraz pojęcia związane z medycyną i samopoczuciem.",
+      examples: "Serce, Mózg, Żołądek, Nerka"
+    },
+    fashion: {
+      name: "Moda i ubrania",
+      desc: "Elementy garderoby, akcesoria i style ubierania się na każdą porę roku.",
+      examples: "Koszulka, Koszula, Sweter, Bluza"
+    },
+    sport: {
+      name: "Sport",
+      desc: "Dyscypliny drużynowe i indywidualne, sprzęt oraz pojęcia z boisk i hal.",
+      examples: "Piłka nożna, Koszykówka, Siatkówka, Piłka ręczna"
+    },
+    tech: {
+      name: "Technologia",
+      desc: "Urządzenia elektroniczne, gadżety i narzędzia codziennego użytku cyfrowego.",
+      examples: "Smartfon, Laptop, Monitor, Klawiatura"
+    },
+    transport: {
+      name: "Transport",
+      desc: "Środki lokomocji lądowe, wodne i powietrzne oraz infrastruktura podróżna.",
+      examples: "Samochód, Motocykl, Rower, Autobus"
+    }
+  },
   revengeTitle: "Faza Zemsty — Świadek Koronny!",
   revengeDesc: "Impostorzy zostali wygłosowani, ale mogą jeszcze ukraść wygraną! Wskażcie Świadka Koronnego:",
   revengeWaiting: "Impostorzy typują Świadka Koronnego...",
@@ -273,6 +406,7 @@ export const PL_TRANSLATIONS = {
     room_not_found: "Nie znaleziono pokoju o tym kodzie.",
     game_already_started: "Gra już się rozpoczęła.\nNie można dołączyć.",
     room_full: "Pokój jest pełny.",
+    max_players_reached: "Maksymalna liczba graczy to {max}.",
     name_taken: "Ten nick jest już zajęty w tym pokoju.",
     not_enough_players: "Potrzeba co najmniej 3 graczy.",
     not_enough_players_missing: "Nie można rozpocząć\ndodaj jeszcze {missing} graczy (min. 3)",
@@ -283,70 +417,21 @@ export const PL_TRANSLATIONS = {
     custom_words_empty: "Dodaj przynajmniej jedno własne hasło."
   },
   roles: {
-    civilian: { name: "Cywil", desc: "Zna hasło. Podaje skojarzenia i szuka Impostorów." },
-    inquisitor: {
-      name: "Inkwizytor",
-      desc:
-        "Zna hasło. Raz na grę może użyć „Inkwizycji!”, zmuszając wskazanego gracza " +
-        "do podania drugiego skojarzenia."
-    },
-    lawyer: {
-      name: "Adwokat",
-      desc:
-        "Zna hasło. Raz na grę podczas głosowania może zgłosić „Sprzeciw!” — anuluje głosowanie, " +
-        "daje czas na mowę obronną i zarządza ponowne głosowanie."
-    },
-    inspector: {
-      name: "Inspektor",
-      desc: "Zna hasło. Na początku gry poznaje jednego gracza, który na pewno jest Cywilem."
-    },
-    analyst: {
-      name: "Analityk",
-      desc: "Zna hasło. Widzi dokładną liczbę graczy w każdej frakcji przy stole."
-    },
-    impostor: {
-      name: "Impostor",
-      desc: "Nie zna hasła. Wygrywa natychmiast, jeśli poda dokładne hasło, albo gdy Impostorzy zdominują stół."
-    },
-    provoker: {
-      name: "Prowokator",
-      desc: "Nie zna hasła. Raz na grę może użyć „Inkwizycji!”, aby wydobyć informacje lub zbudować alibi."
-    },
-    demagogue: {
-      name: "Demagog",
-      desc:
-        "Nie zna hasła. Raz na grę podczas głosowania może zgłosić „Sprzeciw!”, " +
-        "aby anulować głosowanie i uratować siebie lub innego Impostora."
-    },
-    infiltrator: { name: "Infiltrator", desc: "Nie zna hasła, ale zna jego kategorię." },
-    spy: { name: "Szpieg", desc: "Nie zna hasła. Poznaje imię jednego gracza ze specjalną rolą Cywila." },
-    paranoid: {
-      name: "Paranoik",
-      desc: "Myśli, że jest Cywilem, ale zamiast prawdziwego hasła dostaje podobne, fałszywe słowo."
-    },
-    assassin: {
-      name: "Skrytobójca",
-      desc:
-        "Zna hasło i otrzymuje wylosowanego gracza jako swój cel. " +
-        "Wygrywa natychmiast, jeśli ten gracz zostanie wygłosowany."
-    },
-    crownWitness: {
-      name: "Świadek Koronny",
-      desc:
-        "Zna hasło i tożsamość Impostorów. Po wygranej Cywili Impostorzy mogą spróbować " +
-        "go wskazać i ukraść zwycięstwo."
-    },
-    timeMaster: {
-      name: "Mistrz Czasu",
-      desc: "Zna hasło. Wygrywa samodzielnie, jeśli przetrwa do określonej rundy."
-    },
-    copycat: {
-      name: "Naśladowca",
-      desc: "Zna hasło i ma swojego Idola — potajemnie przejmuje jego warunek zwycięstwa."
-    },
-    phantom: {
-      name: "Upiór",
-      desc: "Nie zna hasła. Jest odporny na pierwsze wygłosowanie."
-    }
+    civilian: { name: "Cywil" },
+    inquisitor: { name: "Inkwizytor" },
+    lawyer: { name: "Adwokat" },
+    inspector: { name: "Inspektor" },
+    analyst: { name: "Analityk" },
+    impostor: { name: "Impostor" },
+    provoker: { name: "Prowokator" },
+    demagogue: { name: "Demagog" },
+    infiltrator: { name: "Infiltrator" },
+    spy: { name: "Szpieg" },
+    paranoid: { name: "Paranoik" },
+    assassin: { name: "Skrytobójca" },
+    crownWitness: { name: "Świadek Koronny" },
+    timeMaster: { name: "Mistrz Czasu" },
+    copycat: { name: "Naśladowca" },
+    phantom: { name: "Upiór" }
   }
 };

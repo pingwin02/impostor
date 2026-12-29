@@ -54,7 +54,6 @@ export function createSwipeCard({
   onRevealChange = null
 }) {
   const roleName = t(`roles.${card.role}.name`);
-  const roleDesc = t(`roles.${card.role}.desc`);
   const badgeCls =
     card.faction === "impostor"
       ? "badge badge-impostor"
@@ -64,7 +63,6 @@ export function createSwipeCard({
 
   const secretContent = [
     el("span", { className: `${badgeCls} secret-role-badge`, text: roleName }),
-    el("div", { className: "muted", text: roleDesc }),
     card.word
       ? el("div", { className: "stack secret-word-block" }, [
           el("span", { className: "secret-word-label", text: t("secretWordLabel") }),

@@ -63,6 +63,30 @@ test("full game cycle pauses active timer between rounds and reveals duration at
   room.players[1].notes[0].round = 1;
   assert.equal(gameEngine.deletePlayerNote(room, room.players[1].id, room.players[1].notes[0].id).error, "not_allowed");
   assert.equal(
+    gameEngine.updatePlayerNote(room, room.players[1].id, room.players[1].id, 1, room.players[1].notes[0].id, "hack")
+      .error,
+    "not_allowed"
+  );
+  assert.equal(
+    gameEngine.updatePlayerNote(room, room.players[1].id, room.players[1].id, 1, null, "past").error,
+    "not_allowed"
+  );
+  assert.equal(
+    gameEngine.updatePlayerNote(room, room.players[1].id, room.players[0].id, 2, null, "other").error,
+    "not_allowed"
+  );
+  assert.equal(gameEngine.updatePlayerNote(room, room.players[1].id, room.players[1].id, 2, null, "bob-r2").ok, true);
+  assert.equal(
+    gameEngine.updatePlayerNote(room, room.players[1].id, room.players[1].id, 2, null, "bob-dup").error,
+    "not_allowed"
+  );
+  const bobR2Id = room.players[1].notes[1].id;
+  assert.equal(
+    gameEngine.updatePlayerNote(room, room.players[1].id, room.players[1].id, 2, bobR2Id, "bob-r2-edit").ok,
+    true
+  );
+  assert.equal(room.players[1].notes[1].text, "bob-r2-edit");
+  assert.equal(
     gameEngine.deletePlayerNote(room, room.hostId, room.players[1].notes[0].id, room.players[1].id).ok,
     true
   );

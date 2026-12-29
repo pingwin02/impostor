@@ -15,6 +15,8 @@ import { renderLocalSessionView } from "./localSessionView.js";
 import { getSavedLocalSetup, saveLocalSetup, getSavedLocalSession, saveLocalSession } from "../utils/storage.js";
 import { playAddSound, playStartSound } from "../utils/sound.js";
 
+const MAX_LOCAL_PLAYERS = 20;
+
 const DEFAULT_ROLES = {
   civilian: true,
   inquisitor: false,
@@ -227,6 +229,10 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
     }
 
     const addPlayer = () => {
+      if (local.players.length >= MAX_LOCAL_PLAYERS) {
+        showToast(t("errors.max_players_reached", { max: MAX_LOCAL_PLAYERS }), "error");
+        return;
+      }
       const val = formatPlayerName(nameInput.value);
       if (!val) {
         nameInput.classList.add("input-invalid");
@@ -279,6 +285,10 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
         const missing = 3 - local.players.length;
         showToast(t("errors.not_enough_players_missing", { missing }), "error");
         nameInput.focus({ preventScroll: true });
+        return;
+      }
+      if (local.players.length > MAX_LOCAL_PLAYERS) {
+        showToast(t("errors.max_players_reached", { max: MAX_LOCAL_PLAYERS }), "error");
         return;
       }
       if (isCustomOnlyEmpty()) {

@@ -163,7 +163,7 @@ export function createSettingsPanel({
   const allSelected = selectedCategories.includes("all");
   const customSelected = selectedCategories.includes("custom");
   const paranoidLocked = isParanoidLocked(settings);
-  const maxImpostors = Math.max(1, Math.min(5, Math.floor((playerCount - 1) / 2)));
+  const maxImpostors = Math.max(1, Math.floor((playerCount - 1) / 2));
   const impostorCount = Number(settings.impostorCount) || 1;
   const clampedImpostors = Math.min(Math.max(1, impostorCount), maxImpostors);
   const customCount =

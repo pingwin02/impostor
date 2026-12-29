@@ -48,7 +48,7 @@ function getRoleMeta(role) {
 }
 
 function getMaxImpostors(playerCount) {
-  return Math.max(1, Math.min(5, Math.floor((playerCount - 1) / 2)));
+  return Math.max(1, Math.floor((playerCount - 1) / 2));
 }
 
 function fillFactionSlots(slotCount, baseRole, baseEnabled, enabledSpecials, rng) {

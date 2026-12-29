@@ -60,15 +60,17 @@ function buildRoundLogList({
   currentRound,
   roundStarters,
   myId,
+  canEditOwn,
   canHostEdit,
-  onHostEditNote,
+  onSaveNote,
   onDelete,
   t
 }) {
   const list = el("div", { className: "notes-list notes-list-log" });
+  const activeRound = Number(currentRound) || 1;
   const totalRounds = Math.max(
     1,
-    Number(currentRound) || 1,
+    activeRound,
     ...sharedNotes.flatMap((entry) => (entry.notes || []).map((n) => Number(n.round) || 1))
   );
 
@@ -78,14 +80,18 @@ function buildRoundLogList({
     }
     list.appendChild(el("div", { className: "note-round-header", text: `${t("round")} ${round}` }));
 
+    const isCurrentRound = round === activeRound;
     const orderedPlayers = getOrderedRoundPlayers(sharedNotes, round, roundStarters);
     for (const entry of orderedPlayers) {
+      const isOwnCurrent = Boolean(canEditOwn && myId && entry.playerId === myId && isCurrentRound);
+      const canEditEntry = Boolean(onSaveNote && (canHostEdit || isOwnCurrent));
+      const canDeleteEntry = Boolean(onDelete && (canHostEdit || isOwnCurrent));
       const roundNotes = (entry.notes || [])
         .filter((n) => (Number(n.round) || 1) === round)
         .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
 
       if (roundNotes.length === 0) {
-        const addMissingBtn = canHostEdit
+        const addMissingBtn = canEditEntry
           ? el("button", {
               type: "button",
               className: "player-order-btn",
@@ -100,7 +106,7 @@ function buildRoundLogList({
                   canDelete: false,
                   onSave: (text) => {
                     if (text) {
-                      onHostEditNote(entry.playerId, round, null, text);
+                      onSaveNote(entry.playerId, round, null, text);
                     }
                   },
                   onDelete: () => {},
@@ -122,12 +128,10 @@ function buildRoundLogList({
       }
 
       for (const note of roundNotes) {
-        const isCurrentRound = round === (Number(currentRound) || 1);
-        const canDelete = Boolean(onDelete && (canHostEdit || (myId && entry.playerId === myId && isCurrentRound)));
         const actions =
-          canHostEdit || canDelete
+          canEditEntry || canDeleteEntry
             ? el("div", { className: "note-item-actions" }, [
-                canHostEdit
+                canEditEntry
                   ? el("button", {
                       type: "button",
                       className: "player-order-btn",
@@ -139,14 +143,14 @@ function buildRoundLogList({
                           playerName: entry.playerName,
                           round,
                           initialText: note.text,
-                          canDelete: true,
-                          onSave: (text) => onHostEditNote(entry.playerId, round, note.id, text),
-                          onDelete: () => onHostEditNote(entry.playerId, round, note.id, ""),
+                          canDelete: canDeleteEntry,
+                          onSave: (text) => onSaveNote(entry.playerId, round, note.id, text),
+                          onDelete: () => onSaveNote(entry.playerId, round, note.id, ""),
                           t
                         })
                     })
                   : null,
-                canDelete
+                canDeleteEntry
                   ? el("button", {
                       type: "button",
                       className: "player-order-btn player-order-remove",
@@ -180,60 +184,25 @@ export function createNotesPanel({
   sharedNotes,
   currentRound = 1,
   roundStarters = null,
-  canEdit,
+  canEditOwn = false,
   canHostEdit = false,
-  onAdd,
   onDelete,
-  onHostEditNote = null,
+  onSaveNote = null,
   t
 }) {
-  const hostEditable = Boolean(canHostEdit && typeof onHostEditNote === "function");
-  const logCard = el("section", { className: "card stack" }, [
+  const saveHandler = typeof onSaveNote === "function" ? onSaveNote : null;
+  return el("section", { className: "card stack" }, [
     el("h3", { className: "card-title", text: `📝 ${t("othersNotesTab")}` }),
     buildRoundLogList({
       sharedNotes: Array.isArray(sharedNotes) ? sharedNotes : [],
       currentRound,
       roundStarters,
       myId,
-      canHostEdit: hostEditable,
-      onHostEditNote,
+      canEditOwn: Boolean(canEditOwn && saveHandler),
+      canHostEdit: Boolean(canHostEdit && saveHandler),
+      onSaveNote: saveHandler,
       onDelete,
       t
     })
   ]);
-
-  if (!canEdit) {
-    return logCard;
-  }
-
-  const textInput = el("input", {
-    type: "text",
-    className: "input",
-    maxlength: "140",
-    placeholder: t("noteTextPlaceholder")
-  });
-  const form = el(
-    "form",
-    {
-      className: "row",
-      onSubmit: (e) => {
-        e.preventDefault();
-        const val = textInput.value.trim();
-        if (!val) {
-          return;
-        }
-        onAdd("", val);
-        textInput.value = "";
-        textInput.focus({ preventScroll: true });
-      }
-    },
-    [textInput, el("button", { type: "submit", className: "btn btn-secondary btn-sm", text: `+ ${t("addNote")}` })]
-  );
-
-  const inputCard = el("section", { className: "card stack" }, [
-    el("h3", { className: "card-title", text: `📝 ${t("notesTitle")}` }),
-    form
-  ]);
-
-  return el("div", { className: "stack" }, [inputCard, logCard]);
 }

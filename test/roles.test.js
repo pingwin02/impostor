@@ -140,6 +140,8 @@ test("caps impostor count strictly below non-impostors", () => {
   assert.equal(getMaxImpostors(6), 2);
   assert.equal(getMaxImpostors(7), 3);
   assert.equal(getMaxImpostors(12), 5);
+  assert.equal(getMaxImpostors(15), 7);
+  assert.equal(getMaxImpostors(20), 9);
 
   const threePlayers = createMockPlayers(3);
   const assignments = assignRoles(threePlayers, { ...DEFAULT_SETTINGS, impostorCount: 2 }, SAMPLE_WORD);

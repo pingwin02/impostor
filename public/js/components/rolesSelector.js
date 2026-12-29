@@ -211,13 +211,6 @@ export function buildRolesSection({
   }
   rolesContainer.appendChild(presetGrid);
 
-  rolesContainer.appendChild(
-    el("div", { className: "banner banner-note muted" }, [
-      el("span", { className: "banner-note-icon", text: "ℹ️" }),
-      el("span", { className: "banner-note-text", text: t("rolesDisclaimer") })
-    ])
-  );
-
   for (const group of ROLE_GROUPS) {
     const selectableRoles = group.roles.filter((roleKey) => !(roleKey === "paranoid" && paranoidLocked));
     const allGroupEnabled =
@@ -270,7 +263,7 @@ export function buildRolesSection({
               className: "role-toggle-name",
               text: `${baseEnabled ? "✓ " : ""}${t(`roles.${group.baseRole}.name`)}`
             }),
-            el("span", { className: "role-toggle-desc", text: t(`roles.${group.baseRole}.desc`) }),
+            el("span", { className: "role-toggle-desc", text: t(`helpRoleMeta.${group.baseRole}`) }),
             baseLocked ? el("span", { className: "role-locked-reason", text: t(group.baseLockKey) }) : null
           ]
         )
@@ -302,7 +295,7 @@ export function buildRolesSection({
               className: "role-toggle-name",
               text: `${locked ? "🔒 " : isEnabled ? "✓ " : ""}${t(`roles.${roleKey}.name`)}`
             }),
-            el("span", { className: "role-toggle-desc", text: t(`roles.${roleKey}.desc`) }),
+            el("span", { className: "role-toggle-desc", text: t(`helpRoleMeta.${roleKey}`) }),
             locked ? el("span", { className: "role-locked-reason", text: t("paranoidLockedReason") }) : null
           ]
         )

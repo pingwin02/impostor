@@ -95,6 +95,6 @@ export function renderTopBarView({
 
   container.appendChild(brand);
   container.appendChild(
-    el("div", { className: "top-actions" }, [soundBtn, helpBtn, themeBtn, statsBtn, langBtn, fsBtn])
+    el("div", { className: "top-actions" }, [helpBtn, statsBtn, soundBtn, themeBtn, langBtn, fsBtn])
   );
 }

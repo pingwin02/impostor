@@ -354,8 +354,8 @@ function attachSocketHandlers(io, roomManager, db) {
     socket.on("game:editNote", (payload, ack) => {
       const reply = typeof ack === "function" ? ack : () => {};
       const ctx = roomManager.getBySocket(socket.id);
-      if (!ctx || ctx.room.hostId !== ctx.player.id) {
-        return reply({ error: "not_allowed" });
+      if (!ctx) {
+        return reply({ error: "not_in_room" });
       }
       const res = gameEngine.updatePlayerNote(
         ctx.room,

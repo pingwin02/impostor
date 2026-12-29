@@ -60,33 +60,53 @@ function updatePlayerNote(room, actorId, targetPlayerId, round, noteId, text, no
   if (room.phase !== PHASES.CIRCLE && room.phase !== PHASES.DISCUSSION && room.phase !== PHASES.DEFENSE) {
     return { error: "invalid_phase" };
   }
-  if (room.hostId !== actorId) {
+  const isHost = room.hostId === actorId;
+  if (!isHost && targetPlayerId !== actorId) {
     return { error: "not_allowed" };
   }
   const target = room.players.find((p) => p.id === targetPlayerId);
   if (!target) {
     return { error: "not_found" };
   }
+  const activeRound = room.game ? room.game.round : 1;
   const cleanText = String(text || "")
     .trim()
     .slice(0, 140);
   if (!cleanText) {
-    if (noteId) {
-      target.notes = target.notes.filter((note) => note.id !== noteId);
-      room.lastActivityAt = now;
-      return { ok: true };
+    if (!noteId) {
+      return { error: "empty_note" };
     }
-    return { error: "empty_note" };
+    const existing = target.notes.find((note) => note.id === noteId);
+    if (!existing) {
+      return { error: "not_found" };
+    }
+    if (!isHost && (Number(existing.round) || 1) !== activeRound) {
+      return { error: "not_allowed" };
+    }
+    target.notes = target.notes.filter((note) => note.id !== noteId);
+    room.lastActivityAt = now;
+    return { ok: true };
   }
   if (noteId) {
     const existing = target.notes.find((note) => note.id === noteId);
     if (!existing) {
       return { error: "not_found" };
     }
+    if (!isHost && (Number(existing.round) || 1) !== activeRound) {
+      return { error: "not_allowed" };
+    }
     existing.text = cleanText;
   } else {
-    const maxRound = room.game ? room.game.round : 1;
-    const safeRound = Math.max(1, Math.min(maxRound, Number(round) || maxRound));
+    const safeRound = Math.max(1, Math.min(activeRound, Number(round) || activeRound));
+    if (!isHost && safeRound !== activeRound) {
+      return { error: "not_allowed" };
+    }
+    if (!isHost && target.notes.some((note) => (Number(note.round) || 1) === safeRound)) {
+      return { error: "not_allowed" };
+    }
+    if (target.notes.length >= 60) {
+      target.notes.shift();
+    }
     target.notes.push({
       id: crypto.randomUUID(),
       round: safeRound,

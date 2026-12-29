@@ -628,6 +628,79 @@
   font-size: 0.9rem;
 }
 
+.help-tabs .tab-btn {
+  font-size: 0.84rem;
+  padding: 6px 6px;
+  white-space: nowrap;
+}
+
+.help-tab-content {
+  max-height: 56svh;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.help-pack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--md-outline-variant);
+  border-left: 3px solid var(--md-primary);
+  background: var(--md-surface-container-high);
+}
+
+.help-pack-examples {
+  font-size: 0.8rem;
+  color: var(--md-primary);
+  font-weight: 500;
+}
+
+.help-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--md-outline-variant);
+  border-left-width: 3px;
+  background: var(--md-surface-container-high);
+}
+
+.help-role-card.faction-civilian {
+  background: color-mix(in srgb, var(--faction-civilian-bg) 18%, var(--md-surface-container-low));
+  border-color: color-mix(in srgb, var(--faction-civilian-solid) 18%, var(--md-outline-variant));
+  border-left-color: var(--faction-civilian-solid);
+}
+
+.help-role-card.faction-impostor {
+  background: color-mix(in srgb, var(--faction-impostor-bg) 18%, var(--md-surface-container-low));
+  border-color: color-mix(in srgb, var(--faction-impostor-solid) 18%, var(--md-outline-variant));
+  border-left-color: var(--faction-impostor-solid);
+}
+
+.help-role-card.faction-rare {
+  background: color-mix(in srgb, var(--faction-rare-bg) 18%, var(--md-surface-container-low));
+  border-color: color-mix(in srgb, var(--faction-rare-solid) 18%, var(--md-outline-variant));
+  border-left-color: var(--faction-rare-solid);
+}
+
+.help-role-card .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.help-role-name {
+  font-size: 0.94rem;
+}
+
+.help-role-desc {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: justify;
+}
+
 .muted {
   color: var(--md-on-surface-variant);
   font-size: 0.86rem;

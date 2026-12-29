@@ -157,10 +157,10 @@ function buildReadOnlyNotes(local, onRerender, t, canHostEdit = true) {
   return createNotesPanel({
     sharedNotes,
     currentRound: local.round || 1,
-    canEdit: false,
+    canEditOwn: false,
     canHostEdit,
     onDelete: canHostEdit ? deleteNoteAt : null,
-    onHostEditNote: canHostEdit
+    onSaveNote: canHostEdit
       ? (playerId, round, noteId, text) => {
           const list = local.playerNotes[playerId] || [];
           if (noteId) {

@@ -46,13 +46,14 @@ export function createPlayerOrderList({ players, kickLabel, onReorder, onRemove 
     return targetIdx;
   }
 
-  function onPointerMove(e) {
-    if (!dragState || e.pointerId !== dragState.pointerId) {
+  function updateDragPosition() {
+    if (!dragState) {
       return;
     }
-    const deltaY = e.clientY - dragState.startY;
+    const scrollDelta = container.scrollTop - dragState.startScrollTop;
+    const deltaY = dragState.lastClientY - dragState.startY + scrollDelta;
     dragState.row.style.transform = `translateY(${deltaY}px)`;
-    const nextIdx = findDropIndex(e.clientY);
+    const nextIdx = findDropIndex(dragState.lastClientY);
     dragState.toIdx = nextIdx;
     clearDropIndicators();
     if (nextIdx < dragState.fromIdx) {
@@ -62,11 +63,44 @@ export function createPlayerOrderList({ players, kickLabel, onReorder, onRemove 
     }
   }
 
+  function stepAutoScroll() {
+    if (!dragState) {
+      return;
+    }
+    const rect = container.getBoundingClientRect();
+    const edge = 42;
+    let speed = 0;
+    if (dragState.lastClientY < rect.top + edge) {
+      speed = -Math.ceil(((rect.top + edge - dragState.lastClientY) / edge) * 8);
+    } else if (dragState.lastClientY > rect.bottom - edge) {
+      speed = Math.ceil(((dragState.lastClientY - (rect.bottom - edge)) / edge) * 8);
+    }
+    if (speed !== 0) {
+      const prev = container.scrollTop;
+      container.scrollTop += speed;
+      if (container.scrollTop !== prev) {
+        updateDragPosition();
+      }
+    }
+    dragState.rafId = requestAnimationFrame(stepAutoScroll);
+  }
+
+  function onPointerMove(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) {
+      return;
+    }
+    dragState.lastClientY = e.clientY;
+    updateDragPosition();
+  }
+
   function finishDrag(e) {
     if (!dragState || e.pointerId !== dragState.pointerId) {
       return;
     }
-    const { row, fromIdx, toIdx } = dragState;
+    const { row, fromIdx, toIdx, rafId } = dragState;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+    }
     row.classList.remove("is-dragging");
     row.style.transform = "";
     clearDropIndicators();
@@ -89,12 +123,16 @@ export function createPlayerOrderList({ players, kickLabel, onReorder, onRemove 
       row,
       fromIdx,
       toIdx: fromIdx,
-      startY: e.clientY
+      startY: e.clientY,
+      lastClientY: e.clientY,
+      startScrollTop: container.scrollTop,
+      rafId: null
     };
     row.classList.add("is-dragging");
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", finishDrag);
     window.addEventListener("pointercancel", finishDrag);
+    dragState.rafId = requestAnimationFrame(stepAutoScroll);
   }
 
   players.forEach((name, idx) => {

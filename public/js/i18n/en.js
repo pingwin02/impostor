@@ -85,11 +85,12 @@ export const EN_TRANSLATIONS = {
   factionCivilian: "🟢 Civilian Roles",
   factionImpostor: "🔴 Impostor Roles",
   factionRare: "🟣 Unique Roles",
-  rolesDisclaimer:
-    "At most 1 unique role from the purple pool can appear per game. " +
-    "When the base Civilian or Impostor role is enabled, each enabled special role in that faction " +
-    "appears at most once and only the base role fills remaining slots and may repeat. " +
-    "When the base role is disabled, it cannot appear and the remaining enabled roles in that faction may repeat.",
+  rolesDisclaimerBase:
+    "When the base Civilian or Impostor role is enabled, each enabled special role in that " +
+    "faction appears at most once and only the base role fills remaining slots and may repeat. When disabled, " +
+    "the base role cannot appear and the remaining enabled roles in that faction may repeat.",
+  rolesDisclaimerRare:
+    "At most 1 unique role from the purple pool can appear per game, " + "regardless of how many are selected.",
   startGame: "Start Game",
   needMorePlayers: "At least 3 players required",
   round: "Round",
@@ -175,33 +176,163 @@ export const EN_TRANSLATIONS = {
   close: "Close",
   gotIt: "Got it!",
   howToPlayTitle: "How to Play",
+  helpTabRules: "Rules",
+  helpTabFlow: "Flow",
+  helpTabRoles: "Roles",
+  helpTabPacks: "Packs",
+  helpPacksIntro:
+    "Select one or multiple packs at once, or add your own custom words " +
+    "(with an optional Paranoid decoy word after |).",
+  helpExamplesLabel: "Examples",
   howToPlayGoalTitle: "Objective",
   howToPlayGoalDesc:
-    "All Civilians share the same secret word. Impostors don't know it and must blend in without getting caught.",
+    "All Civilians share the same secret word. Impostors don't know it — they must blend into the conversation, " +
+    "avoid suspicion, and try to deduce the word.",
   howToPlayCircleTitle: "Clue Circle",
   howToPlayCircleDesc:
     "Tap your card to reveal your role and word, then press Hide. A random player starts, then clockwise each " +
     "player says one related word — specific enough to prove you're a Civilian, vague enough not to give it away. " +
-    "Use notes to track clues.",
+    "Entered clues appear immediately in Players' Suggestions.",
   howToPlayDiscussionTitle: "Discussion",
   howToPlayDiscussionDesc:
-    "After the circle ends, discuss who sounds suspicious. You can now view other players' notes too.",
+    "After the circle ends, review Players' Suggestions grouped by round and discuss who sounds suspicious. " +
+    "The Host can edit or fill in missing entries.",
   howToPlayVotingTitle: "Secret Voting",
   howToPlayVotingDesc:
-    "Everyone casts a secret vote (you can abstain or vote for yourself). The top-voted player is eliminated " +
-    "and their role is revealed. Ties eliminate no one.",
+    "Everyone casts a secret vote (you can abstain or vote for yourself). Players' Suggestions remain visible " +
+    "read-only during voting. The top-voted player is eliminated and their role is revealed. Ties eliminate no one.",
+  howToPlayAbilitiesTitle: "Abilities & Revenge Phase",
+  howToPlayAbilitiesDesc:
+    "'Inquisition!' is used during the clue circle (forces a second clue), while 'Objection!' is used only " +
+    "during voting (cancels the vote for a defense speech). Ability buttons stay hidden inside your role card. " +
+    "If a Crown Witness is in play and all Impostors are voted out, Impostors get 30 seconds to guess the Witness " +
+    "and steal the win.",
   howToPlayWinTitle: "How to Win",
   howToPlayWinDesc:
     "Civilians win by voting out all Impostors. Impostors win immediately on an exact word guess " +
     "or when they match or outnumber non-Impostors.",
   howToPlayRolesTitle: "Special Roles",
   howToPlayRolesDesc:
-    "Only Civilians and Impostors are active by default. The Host can enable optional special roles " +
-    "(at most one Unique role from the purple pool per game).",
+    "Only Civilians and Impostors are active by default. The Host can enable extra roles or quick presets.",
   howToPlayLocalTitle: "Pass & Play (One Device)",
   howToPlayLocalDesc:
-    "Add players and pass the device around so each person peeks at their card. Once back with the Host, " +
-    "jot down each player's clues and reveal roles at the end.",
+    "Add players in clockwise seating order and pass the device around so each person swipes up to peek at " +
+    "their card. Afterward, log clues, run discussion, vote on one screen, and see the winning faction.",
+  helpRoleMeta: {
+    civilian: "Knows word",
+    inquisitor: "Knows word • Clue Circle",
+    lawyer: "Knows word • Voting",
+    inspector: "Knows word • Passive",
+    analyst: "Knows word • Passive",
+    impostor: "No word",
+    provoker: "No word • Clue Circle",
+    demagogue: "No word • Voting",
+    infiltrator: "Knows category",
+    spy: "No word • Passive",
+    paranoid: "Decoy word",
+    assassin: "Knows word • Solo",
+    crownWitness: "Knows Impostors",
+    timeMaster: "Knows word • Solo",
+    copycat: "Knows word • Idol",
+    phantom: "No word • Immunity"
+  },
+  helpRoles: {
+    civilian:
+      "Core Civilian role. Knows the real secret word. Give a clue clear enough to prove you know it, " +
+      "but vague enough that Impostors can't guess it. Wins with Civilians.",
+    inquisitor:
+      "Knows the real word. Once per game during the clue circle, open your card and trigger 'Inquisition!' " +
+      "to force any alive player to immediately give a second clue.",
+    lawyer:
+      "Knows the real word. Once per game only during voting, open your card and shout 'Objection!' to cancel " +
+      "the vote, trigger a defense speech, and force a re-vote.",
+    inspector:
+      "Knows the real word. Starts the game knowing one other player who is guaranteed to belong to the " +
+      "Civilian faction. Use this certainty to guide the table.",
+    analyst:
+      "Knows the real word. Sees the exact faction breakdown at the table (number of Civilians, Impostors, " +
+      "and whether a Unique role is active). Great for spotting suspicious claims.",
+    impostor:
+      "Core Impostor role. Doesn't know the word — listen closely and blend in. Wins immediately by guessing " +
+      "the exact word or when Impostors match or outnumber non-Impostors.",
+    provoker:
+      "Impostor with an active ability. Doesn't know the word. Once per game during the clue circle, use " +
+      "'Inquisition!' to fish for extra information or build a convincing alibi.",
+    demagogue:
+      "Impostor with an active ability. Doesn't know the word. Once per game only during voting, shout " +
+      "'Objection!' to cancel the vote and buy time to save yourself or an ally.",
+    infiltrator:
+      "Doesn't know the exact word, but sees its Category (e.g. Food, Transport) on their card from the start, " +
+      "making it much easier to give a believable first clue.",
+    spy:
+      "Doesn't know the word. Learns the name of one player holding a Special Civilian role " +
+      "(Inquisitor, Lawyer, Inspector, or Analyst) so Impostors know who to watch out for.",
+    paranoid:
+      "Sees 'Civilian' on their card, but secretly receives a similar decoy word instead of the real word " +
+      "(e.g. Lasagna instead of Pizza). Wins with Civilians, though their clues may look suspicious.",
+    assassin:
+      "Knows the word and is assigned a random target player. Wins solo immediately if the table votes out " +
+      "that specific player before another faction wins.",
+    crownWitness:
+      "Knows the word and the identity of all Impostors. If Civilians vote out every Impostor, a 30-second " +
+      "Revenge Phase begins — Impostors can steal the win by guessing the Crown Witness.",
+    timeMaster:
+      "Knows the word. Assigned a target round configured in the lobby (default Round 3). " +
+      "Wins solo immediately upon surviving into that round.",
+    copycat:
+      "Knows the word and is secretly assigned a random Idol. Has no win condition of their own — " +
+      "silently shares victory whenever their Idol wins, regardless of faction.",
+    phantom:
+      "Doesn't know the word (Unique pool). Immune to their first vote-out — when top-voted the first time, " +
+      "immunity triggers and nobody leaves. Wins if still alive when the game ends."
+  },
+  helpPacks: {
+    holidays: {
+      name: "Holidays",
+      desc: "Traditions, festive foods, decorations, and celebrations throughout the year.",
+      examples: "Christmas tree, Presents, Christmas Eve, Santa Claus"
+    },
+    wildlife: {
+      name: "Wildlife",
+      desc: "Wild animals, habitats, and natural environments from around the globe.",
+      examples: "Lion, Savanna, Jungle, Desert"
+    },
+    food: {
+      name: "Food",
+      desc: "Popular dishes, snacks, desserts, and cuisines from around the world.",
+      examples: "Pizza, Burger, French fries, Sushi"
+    },
+    daily: {
+      name: "Daily Life",
+      desc: "Everyday chores, household habits, and familiar routines.",
+      examples: "Groceries, Cleaning, Laundry, Ironing"
+    },
+    health: {
+      name: "Body & Health",
+      desc: "Organs, anatomy, and terms connected to health and wellness.",
+      examples: "Heart, Brain, Stomach, Kidney"
+    },
+    fashion: {
+      name: "Fashion & Clothes",
+      desc: "Wardrobe staples, outfits, and accessories for every season.",
+      examples: "T-shirt, Shirt, Sweater, Hoodie"
+    },
+    sport: {
+      name: "Sports",
+      desc: "Team and individual sports, equipment, and game-day classics.",
+      examples: "Soccer, Basketball, Volleyball, Handball"
+    },
+    tech: {
+      name: "Technology",
+      desc: "Electronics, gadgets, and everyday digital hardware.",
+      examples: "Smartphone, Laptop, Monitor, Keyboard"
+    },
+    transport: {
+      name: "Transport",
+      desc: "Land, water, and air vehicles along with travel essentials.",
+      examples: "Car, Motorcycle, Bicycle, Bus"
+    }
+  },
   revengeTitle: "Revenge Phase — Crown Witness!",
   revengeDesc: "All Impostors were eliminated, but they can steal the win! Pick the Crown Witness:",
   revengeWaiting: "Impostors are guessing the Crown Witness...",
@@ -271,6 +402,7 @@ export const EN_TRANSLATIONS = {
     room_not_found: "Room with this code was not found.",
     game_already_started: "Game already started.\nJoining is locked.",
     room_full: "Room is full.",
+    max_players_reached: "Maximum number of players is {max}.",
     name_taken: "That nickname is already taken in this room.",
     not_enough_players: "At least 3 players are required.",
     not_enough_players_missing: "Cannot start yet\nadd {missing} more player(s) (min. 3)",
@@ -281,56 +413,21 @@ export const EN_TRANSLATIONS = {
     custom_words_empty: "Please add at least one custom word."
   },
   roles: {
-    civilian: { name: "Civilian", desc: "Knows the word. Gives clues and hunts Impostors." },
-    inquisitor: {
-      name: "Inquisitor",
-      desc: "Knows the word. Once per game shouts 'Inquisition!' forcing a player to give a 2nd clue."
-    },
-    lawyer: {
-      name: "Lawyer",
-      desc: "Knows the word. Once per game during voting shouts 'Objection!' to cancel voting, speak, and re-vote."
-    },
-    inspector: { name: "Inspector", desc: "Knows the word. Learns one 100% clean player at start." },
-    analyst: { name: "Analyst", desc: "Knows the word. Sees exact faction counts at the table." },
-    impostor: {
-      name: "Impostor",
-      desc: "Doesn't know the word. Wins immediately on exact guess or domination."
-    },
-    provoker: {
-      name: "Provoker",
-      desc: "Doesn't know the word. Once per game shouts 'Inquisition!' to fish for info or build an alibi."
-    },
-    demagogue: {
-      name: "Demagogue",
-      desc:
-        "Doesn't know the word. Once per game during voting shouts 'Objection!' " +
-        "to cancel the vote and save themselves or an ally."
-    },
-    infiltrator: { name: "Infiltrator", desc: "Doesn't know the word, but knows its Category." },
-    spy: { name: "Spy", desc: "Doesn't know the word. Sees the name of a Special Civilian." },
-    paranoid: {
-      name: "Paranoid",
-      desc: "Thinks they are a Civilian. Receives a similar decoy word instead."
-    },
-    assassin: {
-      name: "Assassin",
-      desc: "Knows the word and is assigned a random target player. Wins solo if the table votes out that player."
-    },
-    crownWitness: {
-      name: "Crown Witness",
-      desc: "Knows the word and all Impostors. If Civilians win, Impostors can guess them to steal the win."
-    },
-    timeMaster: {
-      name: "Time Master",
-      desc: "Knows the word. Wins solo if they survive to the target round."
-    },
-    copycat: {
-      name: "Copycat",
-      desc: "Knows the word. Has an Idol and secretly inherits their win condition."
-    },
-    phantom: {
-      name: "Phantom",
-      desc: "Doesn't know the word. Immune to being voted out the first time."
-    }
+    civilian: { name: "Civilian" },
+    inquisitor: { name: "Inquisitor" },
+    lawyer: { name: "Lawyer" },
+    inspector: { name: "Inspector" },
+    analyst: { name: "Analyst" },
+    impostor: { name: "Impostor" },
+    provoker: { name: "Provoker" },
+    demagogue: { name: "Demagogue" },
+    infiltrator: { name: "Infiltrator" },
+    spy: { name: "Spy" },
+    paranoid: { name: "Paranoid" },
+    assassin: { name: "Assassin" },
+    crownWitness: { name: "Crown Witness" },
+    timeMaster: { name: "Time Master" },
+    copycat: { name: "Copycat" },
+    phantom: { name: "Phantom" }
   }
 };

@@ -149,11 +149,10 @@ export function renderGameView({
         sharedNotes: game.sharedNotes,
         currentRound: game.round,
         roundStarters: game.roundStarters,
-        canEdit: true,
+        canEditOwn: Boolean(me && me.alive),
         canHostEdit: isHost,
-        onAdd: actions.addNote,
         onDelete: actions.deleteNote,
-        onHostEditNote: actions.editNote,
+        onSaveNote: actions.editNote,
         t
       })
     );
@@ -210,11 +209,10 @@ export function renderGameView({
         sharedNotes: game.sharedNotes,
         currentRound: game.round,
         roundStarters: game.roundStarters,
-        canEdit: false,
+        canEditOwn: Boolean(me && me.alive),
         canHostEdit: isHost,
-        onAdd: actions.addNote,
         onDelete: actions.deleteNote,
-        onHostEditNote: actions.editNote,
+        onSaveNote: actions.editNote,
         t
       })
     );
@@ -302,11 +300,10 @@ export function renderGameView({
         sharedNotes: game.sharedNotes,
         currentRound: game.round,
         roundStarters: game.roundStarters,
-        canEdit: false,
+        canEditOwn: false,
         canHostEdit: false,
-        onAdd: null,
         onDelete: null,
-        onHostEditNote: null,
+        onSaveNote: null,
         t
       })
     );
@@ -317,11 +314,10 @@ export function renderGameView({
         sharedNotes: game.sharedNotes,
         currentRound: game.round,
         roundStarters: game.roundStarters,
-        canEdit: false,
+        canEditOwn: Boolean(me && me.alive),
         canHostEdit: isHost,
-        onAdd: actions.addNote,
         onDelete: actions.deleteNote,
-        onHostEditNote: actions.editNote,
+        onSaveNote: actions.editNote,
         t
       })
     );
