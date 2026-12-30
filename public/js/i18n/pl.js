@@ -103,7 +103,7 @@ export const PL_TRANSLATIONS = {
   phaseRevenge: "Faza Zemsty!",
   startsFirst: "Zaczyna",
   youStart: "Zaczynasz",
-  clockwiseHint: "Następnie zgodnie z ruchem wskazówek zegara ↻",
+  clockwiseHint: "Następnie w kolejności dodania",
   turnOrder: "Kolejność przy stole",
   swipeToReveal: "Kliknij, aby zobaczyć swoją rolę i hasło",
   dragToReveal: "Przeciągnij w górę, aby podejrzeć rolę i hasło",
@@ -183,7 +183,7 @@ export const PL_TRANSLATIONS = {
   helpTabPacks: "Słowa",
   helpPacksIntro:
     "Możesz zaznaczyć jeden lub kilka zestawów jednocześnie albo dodać własne hasła " +
-    "(z opcjonalnym fałszywym słowem dla Paranoika po znaku |).",
+    "(z opcjonalnym fałszywym słowem dla Paranoika po znaku `|`).",
   helpExamplesLabel: "Przykłady",
   howToPlayGoalTitle: "Cel gry",
   howToPlayGoalDesc:
@@ -192,7 +192,7 @@ export const PL_TRANSLATIONS = {
   howToPlayCircleTitle: "Kółko skojarzeń",
   howToPlayCircleDesc:
     "Kliknij kartę, aby podejrzeć swoją rolę i hasło, a potem schowaj przyciskiem „Schowaj”. Losowa osoba zaczyna, " +
-    "a następnie zgodnie z ruchem wskazówek zegara każdy mówi jedno słowo związane z hasłem — nie za bliskie, " +
+    "a następnie kolejno według listy każdy mówi jedno słowo związane z hasłem — nie za bliskie, " +
     "żeby Impostor nie zgadł. Wpisane skojarzenia są widoczne od razu w „Sugestiach graczy”.",
   howToPlayDiscussionTitle: "Dyskusja",
   howToPlayDiscussionDesc:
@@ -218,9 +218,9 @@ export const PL_TRANSLATIONS = {
     "Domyślnie gra toczy się tylko z Cywilami i Impostorami. Gospodarz może włączyć dodatkowe role lub presety.",
   howToPlayLocalTitle: "Gra na jednym urządzeniu",
   howToPlayLocalDesc:
-    "Dodajcie graczy zgodnie z ruchem wskazówek zegara i przekazujcie urządzenie po kolei, żeby każdy " +
-    "przeciągnął kartę w górę i podejrzał swoją rolę. Potem zapisujcie skojarzenia, przeprowadźcie dyskusję, " +
-    "zagłosujcie na jednym ekranie i zobaczcie zwycięzcę.",
+    "Dodajcie graczy w wybranej kolejności — pierwsza osoba jest gospodarzem (👑). " +
+    "Następnie przekazujcie urządzenie kolejnym osobom z listy, aby każda podejrzała swoją rolę. " +
+    "Potem zapisujcie skojarzenia, przeprowadźcie dyskusję, zagłosujcie na jednym ekranie i zobaczcie zwycięzcę.",
   helpRoleMeta: {
     civilian: "Zna hasło",
     inquisitor: "Zna hasło • Kółko skojarzeń",
@@ -358,6 +358,9 @@ export const PL_TRANSLATIONS = {
   statRounds: "Rundy",
   statVotes: "Głosy",
   statsGlobalTitle: "Statystyki globalne",
+  statsTabOverview: "Ogólne",
+  statsTabCategories: "Kategorie",
+  statsTabPresets: "Presety",
   statsLoading: "Ładowanie statystyk...",
   statsError: "Nie udało się pobrać statystyk.",
   statsEmpty: "Brak jeszcze zakończonych gier.",
@@ -377,7 +380,9 @@ export const PL_TRANSLATIONS = {
   rolesRevealTitle: "Ujawnienie ról",
   winnerTag: "Zwycięzca",
   localTitle: "Gra na jednym urządzeniu",
-  localPlayersTitle: "Dodaj graczy (min. 3) — w kolejności, jak siedzicie (zgodnie z ruchem wskazówek zegara ↻)",
+  localPlayersTitle:
+    "Dodaj graczy (min. 3) — pierwsza osoba jest gospodarzem (👑).\n" +
+    "Przekazujcie urządzenie kolejnym osobom w kolejności dodania.",
   localPlayerPlaceholder: "Imię gracza...",
   addPlayer: "Dodaj",
   passPhoneTo: "Przekaż urządzenie graczowi:",
@@ -409,7 +414,7 @@ export const PL_TRANSLATIONS = {
     max_players_reached: "Maksymalna liczba graczy to {max}.",
     name_taken: "Ten nick jest już zajęty w tym pokoju.",
     not_enough_players: "Potrzeba co najmniej 3 graczy.",
-    not_enough_players_missing: "Nie można rozpocząć\ndodaj jeszcze {missing} graczy (min. 3)",
+    not_enough_players_missing: "Nie można rozpocząć.\nDodaj jeszcze {missing} graczy (min. 3).",
     not_allowed: "Brak uprawnień do tej akcji.",
     ability_unavailable: "Zdolność została już zużyta lub jest niedostępna.",
     invalid_phase: "Ta akcja nie jest dostępna w obecnej fazie.",

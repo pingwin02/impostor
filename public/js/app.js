@@ -25,7 +25,12 @@ import {
   playLeaveSound,
   playStartSound,
   playGameOverSound,
-  playLobbySound
+  playLobbySound,
+  playDiscussionSound,
+  playVotingSound,
+  playVoteResultSound,
+  playNewRoundSound,
+  playAlertSound
 } from "./utils/sound.js";
 import { toggleFullscreen } from "./utils/fullscreen.js";
 import { renderHomeView } from "./views/homeView.js";
@@ -62,6 +67,7 @@ const store = {
   localState: null,
   activeCleanup: null,
   lastPhase: null,
+  lastAlertKey: null,
   lastViewKey: null,
   autoJoinAttempted: false
 };
@@ -115,15 +121,20 @@ function performLeaveToHome() {
       store.roomState = null;
       store.homeMode = "menu";
       clearInviteQuery();
+      playLeaveSound(store.soundEnabled);
       render();
     });
     return;
   }
+  const wasInLocal = Boolean(store.localState);
   setLocalSetupActive(false);
   clearLocalSession();
   store.localState = null;
   store.homeMode = "menu";
   clearInviteQuery();
+  if (wasInLocal) {
+    playLeaveSound(store.soundEnabled);
+  }
   render();
 }
 
@@ -265,12 +276,7 @@ function render() {
       packs: store.packs,
       lang: store.lang,
       onRerender: render,
-      onExit: () => {
-        setLocalSetupActive(false);
-        clearLocalSession();
-        store.localState = null;
-        render();
-      },
+      onExit: performLeaveToHome,
       onLeaveActive: confirmLeaveGame,
       t
     });
@@ -367,14 +373,7 @@ function render() {
         },
         onKick: (targetId) => emitWithAck("room:kick", { targetId }),
         onTransferHost: (targetId) => emitWithAck("room:transferHost", { targetId }),
-        onLeave: () => {
-          socket.emit("room:leave", () => {
-            clearSession();
-            store.roomState = null;
-            store.homeMode = "menu";
-            render();
-          });
-        },
+        onLeave: performLeaveToHome,
         t
       })
     );
@@ -481,27 +480,37 @@ socket.on("connect", () => {
 
 socket.on("room:state", (state) => {
   store.serverOffsetMs = (state.serverNow || Date.now()) - Date.now();
-  const enteredGame = store.lastPhase === "lobby" && state.phase === "circle";
-  const enteredGameOver =
-    Boolean(store.lastPhase) &&
-    store.lastPhase !== "lobby" &&
-    store.lastPhase !== "gameover" &&
-    state.phase === "gameover";
-  const returnedToLobby = Boolean(store.lastPhase) && store.lastPhase !== "lobby" && state.phase === "lobby";
-  if (store.lastPhase !== state.phase) {
+  const prevPhase = store.lastPhase;
+  const alert = state.game && state.game.activeAlert;
+  const alertKey = alert ? `${alert.type}:${alert.actorName}:${alert.targetName}:${alert.createdAt || ""}` : null;
+  const hasNewAlert = Boolean(prevPhase && alertKey && alertKey !== store.lastAlertKey);
+  if (prevPhase !== state.phase) {
     store.cardRevealed = false;
   }
   store.lastPhase = state.phase;
+  store.lastAlertKey = alertKey;
   store.roomState = state;
   if (state.phase === "circle") {
     store.notesTab = "mine";
   }
-  if (enteredGame) {
+  if (prevPhase === "lobby" && state.phase === "circle") {
     playStartSound(store.soundEnabled);
-  } else if (enteredGameOver) {
+  } else if (prevPhase === "vote_result" && state.phase === "circle") {
+    playNewRoundSound(store.soundEnabled);
+  } else if (prevPhase === "circle" && state.phase === "discussion") {
+    playDiscussionSound(store.soundEnabled);
+  } else if ((prevPhase === "discussion" || prevPhase === "defense") && state.phase === "voting") {
+    playVotingSound(store.soundEnabled);
+  } else if (prevPhase === "voting" && state.phase === "vote_result") {
+    playVoteResultSound(store.soundEnabled);
+  } else if (prevPhase && prevPhase !== state.phase && (state.phase === "defense" || state.phase === "revenge")) {
+    playAlertSound(store.soundEnabled);
+  } else if (prevPhase && prevPhase !== "lobby" && prevPhase !== "gameover" && state.phase === "gameover") {
     playGameOverSound(store.soundEnabled);
-  } else if (returnedToLobby) {
+  } else if (prevPhase && prevPhase !== "lobby" && state.phase === "lobby") {
     playLobbySound(store.soundEnabled);
+  } else if (hasNewAlert) {
+    playAlertSound(store.soundEnabled);
   }
   render();
 });

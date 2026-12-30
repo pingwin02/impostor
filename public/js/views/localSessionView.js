@@ -1,6 +1,13 @@
 import { el, formatDuration, showToast } from "../utils/dom.js";
 import { apiUrl } from "../utils/basePath.js";
-import { playGameOverSound, playLobbySound } from "../utils/sound.js";
+import {
+  playGameOverSound,
+  playLobbySound,
+  playDiscussionSound,
+  playVotingSound,
+  playVoteResultSound,
+  playNewRoundSound
+} from "../utils/sound.js";
 import { createVoteResultHeader } from "../components/voteResultHeader.js";
 import { createWinnerSummaryCard } from "../components/winnerBanner.js";
 import { createNotesPanel } from "../components/notesPanel.js";
@@ -221,6 +228,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
             local.discussionStartedAt = Date.now();
             local.stage = "discussion";
             saveLocalSession(local);
+            playDiscussionSound();
             onRerender();
           }
         }),
@@ -270,6 +278,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
             local.selectedVoteId = null;
             local.stage = "voting";
             saveLocalSession(local);
+            playVotingSound();
             onRerender();
           }
         }),
@@ -365,6 +374,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
             }
             local.stage = "vote_result";
             saveLocalSession(local);
+            playVoteResultSound();
             onRerender();
           }
         }),
@@ -416,6 +426,7 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
             local.lastVoteResult = null;
             local.stage = "table";
             saveLocalSession(local);
+            playNewRoundSound();
             onRerender();
           }
         }),

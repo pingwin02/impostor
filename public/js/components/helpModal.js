@@ -1,4 +1,4 @@
-import { el, openModal, closeModal } from "../utils/dom.js";
+import { el, openModal, closeModal, appendInlineCode } from "../utils/dom.js";
 
 const TABS = [
   { id: "rules", labelKey: "helpTabRules" },
@@ -108,10 +108,12 @@ function buildRolesTab(t) {
 }
 
 function buildPacksTab(t) {
+  const introEl = el("span", { className: "banner-note-text" });
+  appendInlineCode(introEl, t("helpPacksIntro"));
   return el("div", { className: "stack" }, [
     el("div", { className: "banner banner-note muted" }, [
       el("span", { className: "banner-note-icon", text: "ℹ️" }),
-      el("span", { className: "banner-note-text", text: t("helpPacksIntro") })
+      introEl
     ]),
     ...WORD_PACK_ITEMS.map((pack) =>
       el("div", { className: "help-pack-card" }, [

@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) | **Polski**
 
+## [v1.1.2] - 2026-12-30
+
+### Zmiany
+
+- Pierwsza osoba w trybie jednego urządzenia ma koronkę (`👑`), oznaczającą gospodarza.
+- Usunięto wzmianki o ruchu wskazówek zegara — zastąpione przekazywaniem urządzenia i kolejką w kolejności dodania.
+- Dodano zakładki (`Ogólne`, `Kategorie`, `Presety`) oraz paski z procentami dla kategorii i presetów w oknie Statystyk globalnych.
+- Powiększono ikonę zamykania (`×`) w nagłówkach modali.
+- Najnowsza runda wyświetla się na górze w „Sugestiach graczy”.
+- Dodano dźwięki przejścia do dyskusji, głosowania, wyniku głosowania, nowej rundy, alertów specjalnych oraz wyjścia z gry.
+
 ## [v1.1.1] - 2026-12-30
 
 ### Zmiany
@@ -44,7 +55,7 @@
 - Tryb online (wiele urządzeń) i gra na jednym urządzeniu z pełnym zapisem po odświeżeniu.
 - 9 zestawów słów oraz obsługa własnych haseł z fałszywym słowem dla Paranoika po znaku `|`.
 - Niebieski motyw (ciemny i jasny), dźwięki oraz automatyczne uzupełnianie bazy słów.
-- Kolorowy baner zwycięzcy z konfetti i live-notatki zgodnie z ruchem wskazówek zegara.
+- Kolorowy baner zwycięzcy z konfetti i live-notatki.
 
 ### Poprawki
 

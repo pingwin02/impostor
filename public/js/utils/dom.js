@@ -207,3 +207,17 @@ export function wrapClearableInput(input, onClear) {
   wrap.syncClear = syncVisibility;
   return wrap;
 }
+
+export function appendInlineCode(target, rawText, codeClass = "changelog-code") {
+  const parts = String(rawText || "").split(/(`[^`]+`)/g);
+  for (const part of parts) {
+    if (!part) {
+      continue;
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      target.appendChild(el("code", { className: codeClass, text: part.slice(1, -1) }));
+    } else {
+      target.appendChild(document.createTextNode(part));
+    }
+  }
+}

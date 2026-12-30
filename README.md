@@ -7,7 +7,7 @@
 ## Features
 
 - **Online Multiplayer**: 6-digit room codes, one-tap Copy Link invites (`?code=XXXXXX`), automatic join-lock once a game begins, automatic reconnect, and host migration on disconnect.
-- **Pass & Play (One Device)**: Add players in clockwise seating order (drag-and-drop reorder), pass the device around with a fixed-height swipe-up reveal card, track one spoken clue per player per round (with full refresh persistence), run a 3-minute discussion timer, vote on one device, and reveal roles at the end.
+- **Pass & Play (One Device)**: Add players in your chosen order (the first player is marked with a crown as the host, drag-and-drop reorder; roles are shown in the order added), pass the device around with a fixed-height swipe-up reveal card, track one spoken clue per player per round (with full refresh persistence), run a 3-minute discussion timer, vote on one device, and reveal roles at the end.
 - **Role Reveal Cards**: Tap-to-reveal with a `Show`/`Hide` button in online multiplayer (ability buttons stay hidden inside the card), and swipe-up-to-peek / release-to-hide in Pass & Play mode.
 - **Bilingual UI & Word Packs**: Polish (default) and English with 9 SQLite-backed categories (`Holidays`, `Wildlife`, `Food`, `Daily Life`, `Body & Health`, `Fashion & Clothes`, `Sports`, `Technology`, `Transport`) plus Custom Words, multi-select checkboxes, and matched decoy words for the Paranoid role. Words are automatically seeded from `src/db/seedWords.json` on startup whenever the database has no words.
 - **Timers & Statistics**: Configurable discussion timer (default 3 min countdown, or unlimited count-up) and voting timer (default 15 s). Active gameplay duration pauses between rounds and is revealed in end-of-match statistics.

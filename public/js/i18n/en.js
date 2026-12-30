@@ -102,7 +102,7 @@ export const EN_TRANSLATIONS = {
   phaseRevenge: "Revenge Phase!",
   startsFirst: "Starts first",
   youStart: "You start",
-  clockwiseHint: "Then clockwise around the table ↻",
+  clockwiseHint: "Then in the order added",
   turnOrder: "Table order",
   swipeToReveal: "Tap to reveal your role & word",
   dragToReveal: "Swipe up to peek at your role & word",
@@ -182,7 +182,7 @@ export const EN_TRANSLATIONS = {
   helpTabPacks: "Packs",
   helpPacksIntro:
     "Select one or multiple packs at once, or add your own custom words " +
-    "(with an optional Paranoid decoy word after |).",
+    "(with an optional Paranoid decoy word after `|`).",
   helpExamplesLabel: "Examples",
   howToPlayGoalTitle: "Objective",
   howToPlayGoalDesc:
@@ -190,7 +190,7 @@ export const EN_TRANSLATIONS = {
     "avoid suspicion, and try to deduce the word.",
   howToPlayCircleTitle: "Clue Circle",
   howToPlayCircleDesc:
-    "Tap your card to reveal your role and word, then press Hide. A random player starts, then clockwise each " +
+    "Tap your card to reveal your role and word, then press Hide. A random player starts, then in list order each " +
     "player says one related word — specific enough to prove you're a Civilian, vague enough not to give it away. " +
     "Entered clues appear immediately in Players' Suggestions.",
   howToPlayDiscussionTitle: "Discussion",
@@ -216,8 +216,9 @@ export const EN_TRANSLATIONS = {
     "Only Civilians and Impostors are active by default. The Host can enable extra roles or quick presets.",
   howToPlayLocalTitle: "Pass & Play (One Device)",
   howToPlayLocalDesc:
-    "Add players in clockwise seating order and pass the device around so each person swipes up to peek at " +
-    "their card. Afterward, log clues, run discussion, vote on one screen, and see the winning faction.",
+    "Add players in your preferred order — the first player is the host (👑). " +
+    "Pass the device down the list so each person can peek at their role. Afterward, log clues, " +
+    "run discussion, vote on one screen, and see the winning faction.",
   helpRoleMeta: {
     civilian: "Knows word",
     inquisitor: "Knows word • Clue Circle",
@@ -354,6 +355,9 @@ export const EN_TRANSLATIONS = {
   statRounds: "Rounds",
   statVotes: "Votes",
   statsGlobalTitle: "Global Stats",
+  statsTabOverview: "Overview",
+  statsTabCategories: "Categories",
+  statsTabPresets: "Presets",
   statsLoading: "Loading stats...",
   statsError: "Failed to load stats.",
   statsEmpty: "No completed games yet.",
@@ -373,7 +377,8 @@ export const EN_TRANSLATIONS = {
   rolesRevealTitle: "Role Reveal",
   winnerTag: "Winner",
   localTitle: "Pass & Play (One Device)",
-  localPlayersTitle: "Add players (min. 3) — in seating order (clockwise ↻)",
+  localPlayersTitle:
+    "Add players (min. 3) — the first player is the host (👑).\nPass the device in the order players were added.",
   localPlayerPlaceholder: "Player name...",
   addPlayer: "Add",
   passPhoneTo: "Pass the device to:",
@@ -405,7 +410,7 @@ export const EN_TRANSLATIONS = {
     max_players_reached: "Maximum number of players is {max}.",
     name_taken: "That nickname is already taken in this room.",
     not_enough_players: "At least 3 players are required.",
-    not_enough_players_missing: "Cannot start yet\nadd {missing} more player(s) (min. 3)",
+    not_enough_players_missing: "Cannot start yet.\nAdd {missing} more player(s) (min. 3).",
     not_allowed: "You do not have permission for this action.",
     ability_unavailable: "Ability already used or unavailable.",
     invalid_phase: "Action not allowed in current phase.",

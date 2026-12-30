@@ -178,7 +178,7 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
         return;
       }
 
-      const preview = local.players.join(", ");
+      const preview = local.players.map((p, idx) => (idx === 0 ? `👑 ${p}` : p)).join(", ");
       const toggleBtn = el(
         "button",
         {
@@ -211,6 +211,7 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
         const orderList = createPlayerOrderList({
           players: local.players,
           kickLabel: t("kick"),
+          hostLabel: t("hostBadge"),
           onReorder: (from, to) => {
             const [moved] = local.players.splice(from, 1);
             local.players.splice(to, 0, moved);
@@ -344,7 +345,7 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
       node: el("div", { className: "stack" }, [
         el("section", { className: "card stack" }, [
           el("h3", { className: "card-title", text: `📱 ${t("localTitle")}` }),
-          el("span", { className: "muted", text: t("localPlayersTitle") }),
+          el("span", { className: "muted local-setup-hint", text: t("localPlayersTitle") }),
           form,
           list
         ]),
@@ -404,7 +405,10 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
             className: "badge badge-rare",
             text: t("playerProgress", { current: local.passIndex + 1, total: local.deal.players.length })
           }),
-          el("div", { className: "pass-player-name", text: currentPlayer.name })
+          el("div", {
+            className: "pass-player-name",
+            text: local.passIndex === 0 ? `👑 ${currentPlayer.name}` : currentPlayer.name
+          })
         ]),
         card,
         !local.hasPeekedCurrent ? el("div", { className: "muted", text: t("peekFirstHint") }) : null,

@@ -74,8 +74,8 @@ function buildRoundLogList({
     ...sharedNotes.flatMap((entry) => (entry.notes || []).map((n) => Number(n.round) || 1))
   );
 
-  for (let round = 1; round <= totalRounds; round += 1) {
-    if (round > 1) {
+  for (let round = totalRounds; round >= 1; round -= 1) {
+    if (round < totalRounds) {
       list.appendChild(el("div", { className: "divider note-round-divider" }));
     }
     list.appendChild(el("div", { className: "note-round-header", text: `${t("round")} ${round}` }));

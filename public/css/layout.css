@@ -495,7 +495,6 @@
 .banner-note-text {
   flex: 1;
   min-width: 0;
-  text-align: justify;
 }
 
 .banner-warning {
@@ -643,6 +642,13 @@
   width: auto;
 }
 
+.modal-stack .btn-icon {
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0;
+}
+
 .help-modal-title {
   margin: 0;
 }
@@ -673,7 +679,6 @@
 
 .help-item-body .muted {
   line-height: 1.45;
-  text-align: justify;
 }
 
 .help-tabs .tab-btn {
@@ -780,7 +785,6 @@
   font-size: 0.84rem;
   line-height: 1.45;
   color: var(--md-on-surface-variant);
-  text-align: justify;
 }
 
 .changelog-code {
@@ -864,12 +868,16 @@
 .help-role-desc {
   font-size: 0.84rem;
   line-height: 1.45;
-  text-align: justify;
 }
 
 .muted {
   color: var(--md-on-surface-variant);
   font-size: 0.86rem;
+}
+
+.local-setup-hint {
+  white-space: pre-line;
+  line-height: 1.45;
 }
 
 .divider {

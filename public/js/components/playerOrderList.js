@@ -20,7 +20,7 @@ function createDragHandleIcon() {
   return svg;
 }
 
-export function createPlayerOrderList({ players, kickLabel, onReorder, onRemove }) {
+export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onReorder, onRemove }) {
   const container = el("div", { className: "player-order-list" });
   const rowNodes = [];
   let dragState = null;
@@ -154,7 +154,11 @@ export function createPlayerOrderList({ players, kickLabel, onReorder, onRemove 
     const row = el("div", { className: "player-order-row" }, [
       handle,
       el("span", { className: "player-order-index", text: `${idx + 1}.` }),
-      el("span", { className: "player-order-name", text: name }),
+      el("span", {
+        className: "player-order-name",
+        title: idx === 0 && hostLabel ? hostLabel : null,
+        text: idx === 0 ? `👑 ${name}` : name
+      }),
       removeBtn
     ]);
 

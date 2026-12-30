@@ -680,6 +680,10 @@
   background: var(--faction-rare-solid);
 }
 
+.stats-bar-fill.fill-primary {
+  background: var(--md-primary);
+}
+
 .confetti-host {
   position: relative;
   overflow: hidden;

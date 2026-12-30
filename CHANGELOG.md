@@ -2,6 +2,17 @@
 
 **English** | [Polski](CHANGELOG.pl.md)
 
+## [v1.1.2] - 2026-12-30
+
+### Changes
+
+- Marked the first player in One Device mode with a crown (`👑`) to indicate the host.
+- Removed clockwise seating references and replaced them with order-added wording.
+- Added tabs (`Overview`, `Categories`, `Presets`) and percentage bars for categories and presets in the Global Stats modal.
+- Enlarged the close (`×`) icon inside modal headers.
+- Displayed the newest round first in Players' Suggestions.
+- Added sound cues for discussion, voting, vote results, new rounds, special alerts, and leaving.
+
 ## [v1.1.1] - 2026-12-30
 
 ### Changes
@@ -44,7 +55,7 @@
 - Online multi-device mode and Pass & Play (One Device) with full refresh persistence.
 - 9 built-in word packs plus custom words with optional Paranoid decoys after `|`.
 - Blue theme (dark & light), sound effects, and automatic SQLite word seeding.
-- Colored winner banner with confetti and live clockwise game log.
+- Colored winner banner with confetti and live game log.
 
 ### Fixes
 

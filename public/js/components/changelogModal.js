@@ -1,4 +1,4 @@
-import { el, openModal, closeModal } from "../utils/dom.js";
+import { el, openModal, closeModal, appendInlineCode } from "../utils/dom.js";
 import { apiUrl } from "../utils/basePath.js";
 import { fixOrphans } from "../i18n.js";
 
@@ -48,17 +48,7 @@ function getFactionClass(groupLabel) {
 }
 
 function appendFormattedText(target, rawText, lang) {
-  const parts = fixOrphans(rawText, lang).split(/(`[^`]+`)/g);
-  for (const part of parts) {
-    if (!part) {
-      continue;
-    }
-    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
-      target.appendChild(el("code", { className: "changelog-code", text: part.slice(1, -1) }));
-    } else {
-      target.appendChild(document.createTextNode(part));
-    }
-  }
+  appendInlineCode(target, fixOrphans(rawText, lang));
 }
 
 function parseChangelogMarkdown(markdown) {
