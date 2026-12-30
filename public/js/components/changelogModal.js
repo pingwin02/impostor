@@ -169,7 +169,7 @@ export function openChangelogModal(t, lang = "pl") {
   ]);
 
   openModal(
-    el("div", { className: "stack" }, [
+    el("div", { className: "modal-stack" }, [
       el("div", { className: "row space-between" }, [
         el("h3", { className: "card-title help-modal-title", text: `📋 ${labels.title}` }),
         el("button", {

@@ -604,12 +604,43 @@
 .modal-box {
   width: min(100%, 440px);
   max-height: 85svh;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   background: var(--md-surface-container);
   border: 1px solid var(--md-outline-variant);
   border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: var(--md-elevation-2);
+}
+
+.modal-box:has(.modal-stack) {
+  padding: 20px 6px;
+  overflow: hidden;
+}
+
+.modal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.modal-stack > :not(.help-tab-mount):not(.help-tab-content) {
+  margin-left: 14px;
+  margin-right: 14px;
+}
+
+.modal-stack > .row,
+.modal-stack > .tabs,
+.modal-stack > .changelog-repo-link,
+.modal-stack > .btn {
+  flex-shrink: 0;
+}
+
+.modal-stack > .btn-block {
+  width: auto;
 }
 
 .help-modal-title {
@@ -653,20 +684,43 @@
 
 .help-tab-mount {
   position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: var(--md-surface-container);
 }
 
 .help-tab-content {
   position: relative;
-  max-height: 56svh;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-right: 6px;
+  padding: 0 8px;
+  scrollbar-gutter: stable both-edges;
   background: var(--md-surface-container);
   contain: paint;
   isolation: isolate;
   transform: translateZ(0);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .help-tab-mount {
+    margin-right: 0;
+  }
+
+  .help-tab-content {
+    scrollbar-gutter: auto;
+    padding: 0 0 0 14px;
+    margin-right: 0;
+    contain: none;
+  }
+
+  .help-tab-content > * {
+    margin-right: 14px;
+  }
 }
 
 .changelog-release-card {
@@ -678,6 +732,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 0 2px;
 }
 
 .changelog-version-badge {
