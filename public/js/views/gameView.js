@@ -7,7 +7,7 @@ function buildAlertBanner(alert, myName, t) {
   if (!alert) {
     return null;
   }
-  let text = "";
+  let text;
   if (alert.type === "inquisition") {
     if (myName && alert.targetName === myName) {
       text = t("inquisitionAlertTargetYou", { actor: alert.actorName });

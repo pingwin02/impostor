@@ -18,12 +18,29 @@
 
 ## Local Development & Verification
 
-```bash
-npm install
-npm test
-npm run lint
-npm start
-```
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Run the test suite:
+
+   ```bash
+   npm test
+   ```
+
+3. Run the linter:
+
+   ```bash
+   npm run lint
+   ```
+
+4. Start the server:
+
+   ```bash
+   npm start
+   ```
 
 ## Environment Variables
 
@@ -31,3 +48,15 @@ npm start
 | --------- | -------------------- | ------------------------- |
 | `PORT`    | `3000`               | HTTP server port          |
 | `DB_PATH` | `./data/impostor.db` | SQLite database file path |
+
+## Changelog
+
+See the [changelog](CHANGELOG.md) (also available in [Polish](CHANGELOG.pl.md)) for the full release history.
+
+## License
+
+Impostor is released under the [MIT License](LICENSE).
+
+## Credits
+
+Impostor was created by pingwin02.

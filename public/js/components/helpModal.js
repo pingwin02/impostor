@@ -132,7 +132,7 @@ function buildPacksTab(t) {
 export function openHowToPlayModal(t) {
   let activeTab = "rules";
   const tabsBar = el("div", { className: "tabs help-tabs" });
-  const contentSlot = el("div", { className: "help-tab-content" });
+  const contentMount = el("div", { className: "help-tab-mount" });
 
   const renderTab = () => {
     tabsBar.replaceChildren(
@@ -142,23 +142,26 @@ export function openHowToPlayModal(t) {
           className: `tab-btn ${activeTab === tab.id ? "active" : ""}`,
           text: t(tab.labelKey),
           onClick: () => {
+            if (activeTab === tab.id) {
+              return;
+            }
             activeTab = tab.id;
             renderTab();
-            contentSlot.scrollTop = 0;
           }
         })
       )
     );
 
-    if (activeTab === "rules") {
-      contentSlot.replaceChildren(buildInfoItems(RULES_ITEMS, t));
-    } else if (activeTab === "flow") {
-      contentSlot.replaceChildren(buildInfoItems(FLOW_ITEMS, t));
-    } else if (activeTab === "roles") {
-      contentSlot.replaceChildren(buildRolesTab(t));
-    } else {
-      contentSlot.replaceChildren(buildPacksTab(t));
-    }
+    const panel =
+      activeTab === "rules"
+        ? buildInfoItems(RULES_ITEMS, t)
+        : activeTab === "flow"
+          ? buildInfoItems(FLOW_ITEMS, t)
+          : activeTab === "roles"
+            ? buildRolesTab(t)
+            : buildPacksTab(t);
+
+    contentMount.replaceChildren(el("div", { className: "help-tab-content" }, [panel]));
   };
 
   renderTab();
@@ -176,7 +179,7 @@ export function openHowToPlayModal(t) {
         })
       ]),
       tabsBar,
-      contentSlot,
+      contentMount,
       el("button", {
         type: "button",
         className: "btn btn-primary btn-block",

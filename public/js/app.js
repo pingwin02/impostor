@@ -35,6 +35,7 @@ import { renderGameoverView } from "./views/gameoverView.js";
 import { createLocalPlayState, renderLocalPlayView } from "./views/localPlayView.js";
 import { openHowToPlayModal } from "./components/helpModal.js";
 import { openGlobalStatsModal } from "./components/statsModal.js";
+import { openChangelogModal } from "./components/changelogModal.js";
 import { renderTopBarView } from "./components/topBar.js";
 
 const topBar = document.getElementById("top-bar");
@@ -546,6 +547,9 @@ async function bootstrap() {
   applyTheme(store.theme);
   if (copyrightYear) {
     copyrightYear.textContent = String(new Date().getFullYear());
+  }
+  if (versionLabel) {
+    versionLabel.addEventListener("click", () => openChangelogModal(t, store.lang));
   }
   await fetchPacks();
   const savedLocal = getSavedLocalSetup();

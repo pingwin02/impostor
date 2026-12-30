@@ -1,9 +1,14 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const crypto = require("node:crypto");
 const express = require("express");
 const { APP_VERSION, TIMING, ROLES } = require("../config/constants");
 const { assignRoles, detectRolePreset, getSecretCardView, pickOne } = require("../game/roles");
 const { sanitizeName } = require("../game/roomManager");
 const { allCustomWordsHaveDecoys } = require("../db/database");
+
+const CHANGELOG_EN_PATH = path.join(__dirname, "..", "..", "CHANGELOG.md");
+const CHANGELOG_PL_PATH = path.join(__dirname, "..", "..", "CHANGELOG.pl.md");
 
 function createApiRouter(db, roomManager) {
   const router = express.Router();
@@ -30,6 +35,17 @@ function createApiRouter(db, roomManager) {
       ok: true,
       stats: db.getStats()
     });
+  });
+
+  router.get("/changelog", (req, res) => {
+    const lang = req.query.lang === "pl" ? "pl" : "en";
+    const filePath = lang === "pl" && fs.existsSync(CHANGELOG_PL_PATH) ? CHANGELOG_PL_PATH : CHANGELOG_EN_PATH;
+    try {
+      const markdown = fs.readFileSync(filePath, "utf8");
+      res.json({ ok: true, markdown });
+    } catch {
+      res.status(404).json({ ok: false, error: "changelog_not_found" });
+    }
   });
 
   router.post("/local/deal", (req, res) => {
