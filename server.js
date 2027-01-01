@@ -1,3 +1,4 @@
+const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const express = require("express");
@@ -7,6 +8,8 @@ const { createDatabase } = require("./src/db/database");
 const { createRoomManager } = require("./src/game/roomManager");
 const { createApiRouter } = require("./src/routes/api");
 const { attachSocketHandlers } = require("./src/socket/socketHandler");
+const { renderIndexHtml } = require("./src/utils/inviteHtml");
+const { VALID_CODE_RE, createOgImageGenerator } = require("./src/utils/ogImage");
 
 const PORT = Number(process.env.PORT) || 3000;
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, "data", "impostor.db");
@@ -25,11 +28,32 @@ function createApp(options = {}) {
   app.use(express.json({ limit: "64kb" }));
 
   const publicDir = path.join(__dirname, "public");
-  app.use(express.static(publicDir));
+  const indexHtmlTemplate = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+  const { renderInviteOgImage } = createOgImageGenerator(publicDir);
+
+  app.use(express.static(publicDir, { index: false }));
   app.use("/api", createApiRouter(db, roomManager));
 
+  app.get("/og-image/:code.png", (req, res) => {
+    const code = req.params.code;
+    if (!VALID_CODE_RE.test(code)) {
+      return res.status(404).end();
+    }
+    const lang = req.query.lang === "en" ? "en" : "pl";
+    const png = renderInviteOgImage(code, lang);
+    res.set("Content-Type", "image/png");
+    res.set("Cache-Control", "public, max-age=86400, immutable");
+    return res.send(png);
+  });
+
   app.get("/", (req, res) => {
-    res.sendFile(path.join(publicDir, "index.html"));
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    const lang = req.query.lang === "en" ? "en" : "pl";
+    const html = renderIndexHtml(indexHtmlTemplate, { code, lang });
+    if (html !== indexHtmlTemplate) {
+      res.set("Cache-Control", "no-cache");
+    }
+    res.type("html").send(html);
   });
 
   attachSocketHandlers(io, roomManager, db);

@@ -421,7 +421,7 @@ export const EN_TRANSLATIONS = {
     max_players_reached: "Maximum number of players is {max}.",
     name_taken: "That nickname is already taken in this room.",
     not_enough_players: "At least 3 players are required.",
-    not_enough_players_missing: "Cannot start yet.\nAdd {missing} more player(s) (min. 3).",
+    not_enough_players_missing: "Cannot start yet.\nAdd {missing} more player(s).",
     not_allowed: "You do not have permission for this action.",
     ability_unavailable: "Ability already used or unavailable.",
     invalid_phase: "Action not allowed in current phase.",

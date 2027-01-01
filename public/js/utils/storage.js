@@ -25,9 +25,32 @@ export function saveTheme(theme) {
   localStorage.setItem(KEYS.THEME, theme === "light" ? "light" : "dark");
 }
 
+function detectBrowserLanguage() {
+  if (typeof navigator === "undefined") {
+    return "pl";
+  }
+  const candidates =
+    Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language];
+  for (const raw of candidates) {
+    const code = String(raw || "")
+      .trim()
+      .toLowerCase();
+    if (code.startsWith("pl")) {
+      return "pl";
+    }
+    if (code.startsWith("en")) {
+      return "en";
+    }
+  }
+  return "en";
+}
+
 export function getSavedLanguage() {
   const val = localStorage.getItem(KEYS.LANG);
-  return val === "en" ? "en" : "pl";
+  if (val === "pl" || val === "en") {
+    return val;
+  }
+  return detectBrowserLanguage();
 }
 
 export function saveLanguage(lang) {

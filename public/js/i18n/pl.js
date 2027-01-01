@@ -425,7 +425,7 @@ export const PL_TRANSLATIONS = {
     max_players_reached: "Maksymalna liczba graczy to {max}.",
     name_taken: "Ten nick jest już zajęty w tym pokoju.",
     not_enough_players: "Potrzeba co najmniej 3 graczy.",
-    not_enough_players_missing: "Nie można rozpocząć.\nDodaj jeszcze {missing} graczy (min. 3).",
+    not_enough_players_missing: "Nie można rozpocząć.\nDodaj jeszcze {missing} graczy.",
     not_allowed: "Brak uprawnień do tej akcji.",
     ability_unavailable: "Zdolność została już zużyta lub jest niedostępna.",
     invalid_phase: "Ta akcja nie jest dostępna w obecnej fazie.",
