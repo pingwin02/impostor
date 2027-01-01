@@ -7,14 +7,6 @@ const gameEngine = require("../src/game/gameEngine");
 
 function setupRoomWithPlayers(names, settingsPatch = {}) {
   const db = createDatabase(":memory:");
-  db.insertWordsBatch("food", "pl", [
-    ["Pizza", "Lazania"],
-    ["Pierogi", "Uszka"]
-  ]);
-  db.insertWordsBatch("food", "en", [
-    ["Pizza", "Lasagna"],
-    ["Dumplings", "Ravioli"]
-  ]);
   const rm = createRoomManager();
   const { room, player: host } = rm.createRoom({ playerName: names[0], socketId: "s-0", language: "pl" });
   for (let i = 1; i < names.length; i += 1) {

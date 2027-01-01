@@ -4,7 +4,6 @@ const express = require("express");
 const { Server } = require("socket.io");
 const { TIMING } = require("./src/config/constants");
 const { createDatabase } = require("./src/db/database");
-const { seedFromCatalog } = require("./src/db/seeder");
 const { createRoomManager } = require("./src/game/roomManager");
 const { createApiRouter } = require("./src/routes/api");
 const { attachSocketHandlers } = require("./src/socket/socketHandler");
@@ -45,7 +44,9 @@ function createApp(options = {}) {
 
 async function startServer() {
   const instance = createApp();
-  seedFromCatalog(instance.db);
+  const plCount = instance.db.getPacks("pl").reduce((sum, pack) => sum + pack.count, 0);
+  const enCount = instance.db.getPacks("en").reduce((sum, pack) => sum + pack.count, 0);
+  console.info(`[words] Loaded ${plCount} PL and ${enCount} EN words.`);
 
   instance.server.listen(PORT, "0.0.0.0", () => {
     console.info(`Impostor server listening on port ${PORT}`);
