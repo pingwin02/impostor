@@ -238,9 +238,12 @@ export function openChangelogModal(t, lang = "pl") {
       let settleTimer = null;
 
       const updateTocFades = () => {
+        if (!tocBar.isConnected) {
+          return;
+        }
         const maxLeft = tocBar.scrollWidth - tocBar.clientWidth;
-        tocBar.classList.toggle("fade-left", tocBar.scrollLeft > 2);
-        tocBar.classList.toggle("fade-right", maxLeft > 2 && tocBar.scrollLeft < maxLeft - 2);
+        tocBar.classList.toggle("fade-left", tocBar.scrollLeft > 4);
+        tocBar.classList.toggle("fade-right", maxLeft > 4 && tocBar.scrollLeft < maxLeft - 4);
       };
 
       const setActive = (idx) => {
@@ -343,6 +346,20 @@ export function openChangelogModal(t, lang = "pl") {
         { passive: false }
       );
       requestAnimationFrame(updateTocFades);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateTocFades);
+      }
+      if (typeof ResizeObserver === "function") {
+        const tocObserver = new ResizeObserver(() => {
+          if (!tocBar.isConnected) {
+            tocObserver.disconnect();
+            return;
+          }
+          updateTocFades();
+        });
+        tocObserver.observe(tocBar);
+        tocBtns.forEach((btn) => tocObserver.observe(btn));
+      }
       bubble.textContent = releases[0].version;
       contentBox.replaceChildren(...nodes);
       contentBox.addEventListener("pointerdown", cancelManualScroll, { passive: true });
