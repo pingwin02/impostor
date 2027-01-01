@@ -226,3 +226,82 @@ test("declares civilian win when the last impostor leaves a 4-player game", () =
   assert.equal(room.game.gameover.winReason, "impostors_eliminated");
   db.close();
 });
+
+test("advances starter deterministically to next alive player when starter is eliminated", () => {
+  const { db, room } = setupRoomWithPlayers(["A", "B", "C", "D"]);
+  gameEngine.startGame(room, db, 1000, () => 0.4);
+  const startIdx = room.players.findIndex((p) => p.id === room.game.starterPlayerId);
+  const expectedNext = room.players[(startIdx + 1) % room.players.length];
+  const victim = room.players[startIdx];
+  for (const p of room.players) {
+    p.role = ROLES.CIVILIAN;
+    p.faction = FACTIONS.CIVILIAN;
+  }
+  room.players[(startIdx + 2) % room.players.length].role = ROLES.IMPOSTOR;
+  room.players[(startIdx + 2) % room.players.length].faction = FACTIONS.IMPOSTOR;
+
+  gameEngine.startDiscussion(room, 2000);
+  gameEngine.startVoting(room, null, 3000);
+  for (const p of room.players) {
+    gameEngine.castVote(room, p.id, victim.id, 3500);
+  }
+  const voted = gameEngine.finalizeVoting(room, db, null, 4000);
+  assert.equal(voted.phase, PHASES.VOTE_RESULT);
+  assert.equal(victim.eliminatedAtRound, 1);
+
+  const next = gameEngine.startNextRound(room, db, 5000);
+  assert.equal(next.phase, PHASES.CIRCLE);
+  assert.equal(room.game.starterPlayerId, expectedNext.id);
+  db.close();
+});
+
+test("rejects duplicate clues across any player or round while allowing self-edit", () => {
+  const { db, room } = setupRoomWithPlayers(["A", "B", "C", "D"]);
+  gameEngine.startGame(room, db, 1000);
+  const p0 = room.players[0];
+  const p1 = room.players[1];
+
+  assert.equal(gameEngine.updatePlayerNote(room, p0.id, p0.id, 1, null, "Pizza").ok, true);
+  assert.equal(gameEngine.updatePlayerNote(room, p1.id, p1.id, 1, null, "  pizza  ").error, "duplicate_note");
+  assert.equal(gameEngine.addPlayerNote(room, p1.id, "", "PIZZA", 1500).error, "duplicate_note");
+
+  const p0NoteId = p0.notes[0].id;
+  assert.equal(gameEngine.updatePlayerNote(room, p0.id, p0.id, 1, p0NoteId, "pizza").ok, true);
+
+  gameEngine.startDiscussion(room, 2000);
+  gameEngine.startVoting(room, null, 3000);
+  gameEngine.finalizeVoting(room, db, null, 4000);
+  gameEngine.startNextRound(room, db, 5000);
+  assert.equal(gameEngine.updatePlayerNote(room, p0.id, p0.id, 2, null, "Pizza").error, "duplicate_note");
+  assert.equal(gameEngine.updatePlayerNote(room, p0.id, p0.id, 2, null, "Ser").ok, true);
+  db.close();
+});
+
+test("ends game with Impostor win when any alive player submits the exact secret word", () => {
+  const { db, room } = setupRoomWithPlayers(["A", "B", "C", "D"]);
+  gameEngine.startGame(room, db, 1000);
+  const word = room.game.wordEntry.word;
+  const civilian = room.players.find((p) => p.faction === FACTIONS.CIVILIAN);
+
+  assert.equal(gameEngine.checkImpostorClueGuess(room, civilian.id, word, db, 1500), true);
+  assert.equal(room.phase, PHASES.GAMEOVER);
+  assert.equal(room.game.gameover.winnerFaction, FACTIONS.IMPOSTOR);
+  assert.equal(room.game.gameover.winReason, "word_revealed");
+  assert.equal(room.game.gameover.guesserName, civilian.name);
+  db.close();
+
+  const second = setupRoomWithPlayers(["A", "B", "C", "D"]);
+  gameEngine.startGame(second.room, second.db, 1000);
+  const secondWord = second.room.game.wordEntry.word;
+  const impostor = second.room.players.find((p) => p.faction === FACTIONS.IMPOSTOR);
+
+  assert.equal(
+    gameEngine.checkImpostorClueGuess(second.room, impostor.id, `  ${secondWord.toLowerCase()} `, second.db, 2000),
+    true
+  );
+  assert.equal(second.room.phase, PHASES.GAMEOVER);
+  assert.equal(second.room.game.gameover.winnerFaction, FACTIONS.IMPOSTOR);
+  assert.equal(second.room.game.gameover.winReason, "word_guessed");
+  assert.equal(second.room.game.gameover.guesserName, impostor.name);
+  second.db.close();
+});

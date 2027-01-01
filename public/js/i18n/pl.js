@@ -38,7 +38,8 @@ export const PL_TRANSLATIONS = {
   customCategory: "Własne hasła",
   customWordsLabel: "Własne hasła (po jednym w linii lub po przecinku)",
   customWordsPlaceholder: "Pizza | Lazania\nKlucze | Zamek\nRower | Hulajnoga",
-  customWordsHint: "Każde hasło w nowej linii lub po przecinku. Dla Paranoika dodaj podobne hasło po znaku |.",
+  customWordsHint:
+    "Każde hasło w nowej linii lub po przecinku (najlepiej jedno słowo). Dla Paranoika dodaj podobne hasło po znaku |.",
   customWordsCountLabel: "Własnych haseł",
   gameLanguage: "Język haseł",
   impostorCount: "Liczba Impostorów",
@@ -85,13 +86,18 @@ export const PL_TRANSLATIONS = {
   factionCivilian: "🟢 Role Cywili",
   factionImpostor: "🔴 Role Impostorów",
   factionRare: "🟣 Role Unikatowe",
-  rolesDisclaimerBase:
-    "Gdy bazowa rola Cywila lub Impostora jest włączona, każda włączona rola specjalna " +
-    "z tej frakcji pojawi się maksymalnie raz, a pozostałe miejsca uzupełni i może się powtarzać tylko rola bazowa. " +
-    "Po jej wyłączeniu rola bazowa nie pojawi się wcale, a pozostałe włączone role tej frakcji mogą się powtarzać.",
+  rolesDisclaimerCivilian:
+    "Gdy rola bazowa Cywila jest włączona, każda inna włączona rola Cywila pojawi się maksymalnie raz, " +
+    "a pozostałe miejsca uzupełni i może się powtarzać tylko Cywil. Po jego wyłączeniu Cywil nie pojawi się " +
+    "wcale, a pozostałe włączone role Cywili mogą się powtarzać.",
+  rolesDisclaimerImpostor:
+    "Gdy rola bazowa Impostora jest włączona, każda inna włączona rola Impostora pojawi się maksymalnie raz, " +
+    "a pozostałe miejsca uzupełni i może się powtarzać tylko Impostor. Po jego wyłączeniu Impostor nie pojawi się " +
+    "wcale, a pozostałe włączone role Impostorów mogą się powtarzać.",
   rolesDisclaimerRare:
     "W jednej rozgrywce może wystąpić maksymalnie jedna rola z fioletowej puli — " +
-    "bez względu na to, ile z nich jest zaznaczonych.",
+    "bez względu na to, ile z nich jest zaznaczonych. " +
+    "Kropka oznacza, jak wygrywa rola: 🟢 z Cywilami, 🔴 z Impostorami, 🟣 solo.",
   startGame: "Rozpocznij grę",
   needMorePlayers: "Wymagane minimum 3 osoby",
   round: "Runda",
@@ -103,7 +109,6 @@ export const PL_TRANSLATIONS = {
   phaseRevenge: "Faza Zemsty!",
   startsFirst: "Zaczyna",
   youStart: "Zaczynasz",
-  clockwiseHint: "Następnie w kolejności dodania",
   turnOrder: "Kolejność przy stole",
   swipeToReveal: "Kliknij, aby zobaczyć swoją rolę i hasło",
   dragToReveal: "Przeciągnij w górę, aby podejrzeć rolę i hasło",
@@ -152,7 +157,7 @@ export const PL_TRANSLATIONS = {
   voteSubmitted: "Twój głos został zapisany",
   eliminatedBadge: "Wyeliminowany",
   youAreEliminated: "Zostałeś wyeliminowany — obserwujesz grę.",
-  eliminatedResult: "Odpada ze stołu",
+  eliminatedResult: "Odpada z gry",
   revealedRole: "Rola",
   noOneEliminated: "Nikt nie odpadł!",
   reasonTie: "Remis w głosowaniu.",
@@ -180,6 +185,7 @@ export const PL_TRANSLATIONS = {
   helpTabRules: "Zasady",
   helpTabFlow: "Przebieg",
   helpTabRoles: "Role",
+  helpRoleTabRare: "Unikatowe",
   helpTabPacks: "Słowa",
   helpPacksIntro:
     "Możesz zaznaczyć jeden lub kilka zestawów jednocześnie albo dodać własne hasła " +
@@ -222,12 +228,12 @@ export const PL_TRANSLATIONS = {
     "Następnie przekazujcie urządzenie kolejnym osobom z listy, aby każda podejrzała swoją rolę. " +
     "Potem zapisujcie skojarzenia, przeprowadźcie dyskusję, zagłosujcie na jednym ekranie i zobaczcie zwycięzcę.",
   helpRoleMeta: {
-    civilian: "Zna hasło",
+    civilian: "Zna hasło • Rola bazowa",
     inquisitor: "Zna hasło • Kółko skojarzeń",
     lawyer: "Zna hasło • Głosowanie",
     inspector: "Zna hasło • Pasywna",
     analyst: "Zna hasło • Pasywna",
-    impostor: "Nie zna hasła",
+    impostor: "Nie zna hasła • Rola bazowa",
     provoker: "Nie zna hasła • Kółko skojarzeń",
     demagogue: "Nie zna hasła • Głosowanie",
     infiltrator: "Zna kategorię",
@@ -324,7 +330,7 @@ export const PL_TRANSLATIONS = {
     sport: {
       name: "Sport",
       desc: "Dyscypliny drużynowe i indywidualne, sprzęt oraz pojęcia z boisk i hal.",
-      examples: "Piłka nożna, Koszykówka, Siatkówka, Piłka ręczna"
+      examples: "Futbol, Koszykówka, Siatkówka, Tenis"
     },
     tech: {
       name: "Technologia",
@@ -346,6 +352,7 @@ export const PL_TRANSLATIONS = {
   winnerAssassin: "Wygrywa Skrytobójca!",
   winnerTimeMaster: "Wygrywa Mistrz Czasu!",
   winReasonWordGuessed: "Impostor odgadł dokładne hasło.",
+  winReasonWordRevealed: "Gracz zdradził dokładne hasło.",
   winReasonImpostorsEliminated: "Wszyscy Impostorzy zostali wygłosowani.",
   winReasonDomination: "Dominacja Impostorów przy stole.",
   winReasonAssassin: "Cel Skrytobójcy został wygłosowany!",
@@ -394,13 +401,17 @@ export const PL_TRANSLATIONS = {
   localNotesHint: "Zapisuj przy każdym graczu wypowiedziane skojarzenia:",
   localAddWordPlaceholder: "Słowo gracza...",
   localBackToNotes: "Wróć do notatek",
-  localEliminatedSkip: "Wyeliminowani gracze zostali pominięci.",
   localVoteTitle: "Kto odpada z gry?",
-  localVoteHint: "Wybierz gracza, na którego głosuje stół, lub wskaż remis.",
+  localVoteHint: "Zaznacz dla każdego gracza, na kogo oddał głos lub czy się wstrzymał.",
+  localVoteNotChosen: "Brak głosu",
+  localVoteMissingAll: "Zaznacz głos dla każdego żywego gracza.",
   localVoteNoOne: "Nikt nie odpada (remis)",
   localVoteConfirm: "Zatwierdź wynik głosowania",
   localVotePickFirst: "Najpierw wybierz gracza lub opcję „Nikt nie odpada”.",
-  endAndReveal: "Zakończ grę i pokaż role",
+  lastVoteSummaryTitle: "Ostatnie głosowanie",
+  editPlayerTitle: "Edytuj nick gracza",
+  peekRoleBtn: "Przypomnij rolę",
+  peekRoleHint: "Przekaż urządzenie tej osobie — karta jest ukryta, dopóki jej nie przeciągnie.",
   whoWonPrompt: "Kto wygrał tę rozgrywkę?",
   playAgain: "Zagraj ponownie",
   kickedNotice: "Zostałeś wyrzucony z pokoju przez Gospodarza.",
@@ -419,7 +430,8 @@ export const PL_TRANSLATIONS = {
     ability_unavailable: "Zdolność została już zużyta lub jest niedostępna.",
     invalid_phase: "Ta akcja nie jest dostępna w obecnej fazie.",
     session_not_found: "Sesja wygasła.",
-    custom_words_empty: "Dodaj przynajmniej jedno własne hasło."
+    custom_words_empty: "Dodaj przynajmniej jedno własne hasło.",
+    duplicate_note: "To skojarzenie zostało już użyte w tej grze."
   },
   roles: {
     civilian: { name: "Cywil" },

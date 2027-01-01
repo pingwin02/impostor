@@ -333,6 +333,7 @@ function attachSocketHandlers(io, roomManager, db) {
       if (res.error) {
         return reply({ error: res.error });
       }
+      gameEngine.checkImpostorClueGuess(ctx.room, ctx.player.id, payload?.text, db);
       broadcastActivity(ctx.room);
       return reply({ ok: true });
     });
@@ -368,6 +369,7 @@ function attachSocketHandlers(io, roomManager, db) {
       if (res.error) {
         return reply({ error: res.error });
       }
+      gameEngine.checkImpostorClueGuess(ctx.room, payload?.targetPlayerId, payload?.text, db);
       broadcastActivity(ctx.room);
       return reply({ ok: true });
     });

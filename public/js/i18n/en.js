@@ -38,7 +38,7 @@ export const EN_TRANSLATIONS = {
   customCategory: "Custom Words",
   customWordsLabel: "Custom words (one per line or comma-separated)",
   customWordsPlaceholder: "Pizza | Lasagna\nKeys | Lock\nBicycle | Scooter",
-  customWordsHint: "One word per line or comma-separated. For Paranoid, add a similar decoy after |.",
+  customWordsHint: "One word per line or comma-separated (ideally single words). For Paranoid, add a decoy after |.",
   customWordsCountLabel: "Custom words",
   gameLanguage: "Word Language",
   impostorCount: "Impostors",
@@ -85,12 +85,18 @@ export const EN_TRANSLATIONS = {
   factionCivilian: "🟢 Civilian Roles",
   factionImpostor: "🔴 Impostor Roles",
   factionRare: "🟣 Unique Roles",
-  rolesDisclaimerBase:
-    "When the base Civilian or Impostor role is enabled, each enabled special role in that " +
-    "faction appears at most once and only the base role fills remaining slots and may repeat. When disabled, " +
-    "the base role cannot appear and the remaining enabled roles in that faction may repeat.",
+  rolesDisclaimerCivilian:
+    "When the base Civilian role is enabled, each other enabled Civilian role appears at most once and only " +
+    "Civilian fills remaining slots and may repeat. When disabled, Civilian cannot appear and the remaining " +
+    "enabled Civilian roles may repeat.",
+  rolesDisclaimerImpostor:
+    "When the base Impostor role is enabled, each other enabled Impostor role appears at most once and only " +
+    "Impostor fills remaining slots and may repeat. When disabled, Impostor cannot appear and the remaining " +
+    "enabled Impostor roles may repeat.",
   rolesDisclaimerRare:
-    "At most 1 unique role from the purple pool can appear per game, " + "regardless of how many are selected.",
+    "At most 1 unique role from the purple pool can appear per game, " +
+    "regardless of how many are selected. " +
+    "The dot shows how the role wins: 🟢 with Civilians, 🔴 with Impostors, 🟣 solo.",
   startGame: "Start Game",
   needMorePlayers: "At least 3 players required",
   round: "Round",
@@ -102,7 +108,6 @@ export const EN_TRANSLATIONS = {
   phaseRevenge: "Revenge Phase!",
   startsFirst: "Starts first",
   youStart: "You start",
-  clockwiseHint: "Then in the order added",
   turnOrder: "Table order",
   swipeToReveal: "Tap to reveal your role & word",
   dragToReveal: "Swipe up to peek at your role & word",
@@ -179,6 +184,7 @@ export const EN_TRANSLATIONS = {
   helpTabRules: "Rules",
   helpTabFlow: "Flow",
   helpTabRoles: "Roles",
+  helpRoleTabRare: "Unique",
   helpTabPacks: "Packs",
   helpPacksIntro:
     "Select one or multiple packs at once, or add your own custom words " +
@@ -220,12 +226,12 @@ export const EN_TRANSLATIONS = {
     "Pass the device down the list so each person can peek at their role. Afterward, log clues, " +
     "run discussion, vote on one screen, and see the winning faction.",
   helpRoleMeta: {
-    civilian: "Knows word",
+    civilian: "Knows word • Base role",
     inquisitor: "Knows word • Clue Circle",
     lawyer: "Knows word • Voting",
     inspector: "Knows word • Passive",
     analyst: "Knows word • Passive",
-    impostor: "No word",
+    impostor: "No word • Base role",
     provoker: "No word • Clue Circle",
     demagogue: "No word • Voting",
     infiltrator: "Knows category",
@@ -291,7 +297,7 @@ export const EN_TRANSLATIONS = {
     holidays: {
       name: "Holidays",
       desc: "Traditions, festive foods, decorations, and celebrations throughout the year.",
-      examples: "Christmas tree, Presents, Christmas Eve, Santa Claus"
+      examples: "Pine, Presents, Carol, Santa"
     },
     wildlife: {
       name: "Wildlife",
@@ -301,7 +307,7 @@ export const EN_TRANSLATIONS = {
     food: {
       name: "Food",
       desc: "Popular dishes, snacks, desserts, and cuisines from around the world.",
-      examples: "Pizza, Burger, French fries, Sushi"
+      examples: "Pizza, Burger, Fries, Sushi"
     },
     daily: {
       name: "Daily Life",
@@ -343,6 +349,7 @@ export const EN_TRANSLATIONS = {
   winnerAssassin: "Assassin Wins!",
   winnerTimeMaster: "Time Master Wins!",
   winReasonWordGuessed: "An Impostor guessed the exact word.",
+  winReasonWordRevealed: "A player revealed the exact word.",
   winReasonImpostorsEliminated: "All Impostors were voted out.",
   winReasonDomination: "Impostors achieved table domination.",
   winReasonAssassin: "The Assassin's Target was voted out!",
@@ -390,13 +397,17 @@ export const EN_TRANSLATIONS = {
   localNotesHint: "Write down what each player said:",
   localAddWordPlaceholder: "Player's word...",
   localBackToNotes: "Back to notes",
-  localEliminatedSkip: "Eliminated players are skipped.",
   localVoteTitle: "Who gets voted out?",
-  localVoteHint: "Pick the player voted out by the table, or choose no elimination.",
+  localVoteHint: "Select who each player voted for, or mark them as abstaining.",
+  localVoteNotChosen: "No vote",
+  localVoteMissingAll: "Please select a vote for every alive player.",
   localVoteNoOne: "No one eliminated (tie)",
   localVoteConfirm: "Confirm vote result",
   localVotePickFirst: "Select a player or 'No one eliminated' first.",
-  endAndReveal: "End Game & Reveal Roles",
+  lastVoteSummaryTitle: "Last Vote Result",
+  editPlayerTitle: "Edit player nickname",
+  peekRoleBtn: "Remind role",
+  peekRoleHint: "Hand the device to this player — the card stays hidden until swiped up.",
   whoWonPrompt: "Who won this match?",
   playAgain: "Play Again",
   kickedNotice: "You were kicked from the room by the Host.",
@@ -415,7 +426,8 @@ export const EN_TRANSLATIONS = {
     ability_unavailable: "Ability already used or unavailable.",
     invalid_phase: "Action not allowed in current phase.",
     session_not_found: "Session expired.",
-    custom_words_empty: "Please add at least one custom word."
+    custom_words_empty: "Please add at least one custom word.",
+    duplicate_note: "That clue has already been used in this game."
   },
   roles: {
     civilian: { name: "Civilian" },

@@ -1,6 +1,23 @@
 const crypto = require("node:crypto");
 const { PHASES } = require("../config/constants");
 
+function normalizeNoteText(text) {
+  return String(text || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase();
+}
+
+function hasDuplicateNote(room, text, ignoreNoteId = null) {
+  const normalized = normalizeNoteText(text);
+  if (!normalized) {
+    return false;
+  }
+  return room.players.some((player) =>
+    (player.notes || []).some((note) => note.id !== ignoreNoteId && normalizeNoteText(note.text) === normalized)
+  );
+}
+
 function addPlayerNote(room, playerId, targetName, text, now = Date.now()) {
   if (room.phase !== PHASES.CIRCLE && room.phase !== PHASES.DISCUSSION && room.phase !== PHASES.DEFENSE) {
     return { error: "invalid_phase" };
@@ -17,6 +34,9 @@ function addPlayerNote(room, playerId, targetName, text, now = Date.now()) {
     .slice(0, 40);
   if (!cleanText) {
     return { error: "empty_note" };
+  }
+  if (hasDuplicateNote(room, cleanText)) {
+    return { error: "duplicate_note" };
   }
   if (player.notes.length >= 60) {
     player.notes.shift();
@@ -95,6 +115,9 @@ function updatePlayerNote(room, actorId, targetPlayerId, round, noteId, text, no
     if (!isHost && (Number(existing.round) || 1) !== activeRound) {
       return { error: "not_allowed" };
     }
+    if (hasDuplicateNote(room, cleanText, existing.id)) {
+      return { error: "duplicate_note" };
+    }
     existing.text = cleanText;
   } else {
     const safeRound = Math.max(1, Math.min(activeRound, Number(round) || activeRound));
@@ -103,6 +126,9 @@ function updatePlayerNote(room, actorId, targetPlayerId, round, noteId, text, no
     }
     if (!isHost && target.notes.some((note) => (Number(note.round) || 1) === safeRound)) {
       return { error: "not_allowed" };
+    }
+    if (hasDuplicateNote(room, cleanText)) {
+      return { error: "duplicate_note" };
     }
     if (target.notes.length >= 60) {
       target.notes.shift();
@@ -120,6 +146,7 @@ function updatePlayerNote(room, actorId, targetPlayerId, round, noteId, text, no
 }
 
 module.exports = {
+  normalizeNoteText,
   addPlayerNote,
   updatePlayerNote,
   deletePlayerNote

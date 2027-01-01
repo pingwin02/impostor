@@ -64,6 +64,10 @@ export function createLocalPlayState(defaultLang, validPackSlugs = []) {
     hasPeekedCurrent: false,
     round: 1,
     eliminatedIds: [],
+    eliminatedByRound: {},
+    immunityUsedIds: [],
+    roundStarters: {},
+    localVotes: {},
     discussionStartedAt: null,
     selectedVoteId: null,
     lastVoteResult: null,
@@ -89,6 +93,17 @@ export function createLocalPlayState(defaultLang, validPackSlugs = []) {
 
 export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, onLeaveActive, t }) {
   if (local.stage === "setup") {
+    const nameErrorEl = el("span", { className: "field-error hidden" });
+    const clearNameError = () => {
+      nameInput.classList.remove("input-invalid");
+      nameErrorEl.classList.add("hidden");
+      nameErrorEl.textContent = "";
+    };
+    const showNameError = (message) => {
+      nameInput.classList.add("input-invalid");
+      nameErrorEl.textContent = message;
+      nameErrorEl.classList.remove("hidden");
+    };
     const nameInput = el("input", {
       type: "text",
       className: "input",
@@ -102,14 +117,10 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
         if (e.target.value !== formatted) {
           e.target.value = formatted;
         }
-        if (formatted.trim()) {
-          nameInput.classList.remove("input-invalid");
-        }
+        clearNameError();
       }
     });
-    const nameInputWrap = wrapClearableInput(nameInput, () => {
-      nameInput.classList.remove("input-invalid");
-    });
+    const nameInputWrap = wrapClearableInput(nameInput, clearNameError);
 
     const list = el("div", { className: "player-list" });
     const settingsSlot = el("div");
@@ -172,13 +183,27 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
     }
 
     function refreshPlayersList() {
-      clear(list);
+      const prevWindowScrollY = window.scrollY;
+      const prevListEl = list.querySelector(".player-order-list");
+      const prevListScrollTop = prevListEl ? prevListEl.scrollTop : 0;
       updateStartBtnState();
       if (local.players.length === 0) {
+        clear(list);
         return;
       }
 
-      const preview = local.players.map((p, idx) => (idx === 0 ? `👑 ${p}` : p)).join(", ");
+      const previewChips = !local.playersExpanded
+        ? el(
+            "div",
+            { className: "row-wrap" },
+            local.players.map((p, idx) =>
+              el("span", {
+                className: "badge",
+                text: idx === 0 ? `👑 ${p}` : p
+              })
+            )
+          )
+        : null;
       const toggleBtn = el(
         "button",
         {
@@ -201,20 +226,33 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
               el("span", { text: `👥 ${t("players")} (${local.players.length})` }),
               el("span", { className: "accordion-chevron", text: local.playersExpanded ? "▴" : "▾" })
             ]),
-            !local.playersExpanded ? el("div", { className: "player-preview-text", text: preview }) : null
+            previewChips
           ])
         ]
       );
-      list.appendChild(toggleBtn);
 
+      const children = [toggleBtn];
       if (local.playersExpanded) {
         const orderList = createPlayerOrderList({
           players: local.players,
           kickLabel: t("kick"),
           hostLabel: t("hostBadge"),
+          editLabels: {
+            editLabel: t("editNoteLabel"),
+            editTitle: t("editPlayerTitle"),
+            placeholder: t("localPlayerPlaceholder"),
+            saveLabel: t("saveNoteLabel"),
+            cancelLabel: t("cancel"),
+            nameTaken: t("errors.name_taken")
+          },
           onReorder: (from, to) => {
             const [moved] = local.players.splice(from, 1);
             local.players.splice(to, 0, moved);
+            saveLocalSetup(local, true);
+            refreshPlayersList();
+          },
+          onEdit: (idx, nextName) => {
+            local.players[idx] = nextName;
             saveLocalSetup(local, true);
             refreshPlayersList();
           },
@@ -225,28 +263,36 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
             refreshSettingsSlot();
           }
         });
-        list.appendChild(orderList);
+        children.push(orderList);
+      }
+
+      list.replaceChildren(...children);
+      const nextListEl = list.querySelector(".player-order-list");
+      if (nextListEl && prevListScrollTop > 0) {
+        nextListEl.scrollTop = prevListScrollTop;
+      }
+      if (Math.abs(window.scrollY - prevWindowScrollY) > 1) {
+        window.scrollTo({ top: prevWindowScrollY, left: 0, behavior: "instant" });
       }
     }
 
     const addPlayer = () => {
       if (local.players.length >= MAX_LOCAL_PLAYERS) {
-        showToast(t("errors.max_players_reached", { max: MAX_LOCAL_PLAYERS }), "error");
+        showNameError(t("errors.max_players_reached", { max: MAX_LOCAL_PLAYERS }));
         return;
       }
       const val = formatPlayerName(nameInput.value);
       if (!val) {
-        nameInput.classList.add("input-invalid");
+        showNameError(t("errors.invalid_name"));
         nameInput.focus({ preventScroll: true });
         return;
       }
       if (local.players.some((p) => p.toLowerCase() === val.toLowerCase())) {
-        nameInput.classList.add("input-invalid");
-        showToast(t("errors.name_taken"), "error");
+        showNameError(t("errors.name_taken"));
         nameInput.focus({ preventScroll: true });
         return;
       }
-      nameInput.classList.remove("input-invalid");
+      clearNameError();
       local.players.push(val);
       nameInput.value = "";
       nameInputWrap.syncClear();
@@ -320,6 +366,10 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
         local.hasPeekedCurrent = false;
         local.round = 1;
         local.eliminatedIds = [];
+        local.eliminatedByRound = {};
+        local.immunityUsedIds = [];
+        local.roundStarters = { 1: data.starterPlayerId };
+        local.localVotes = {};
         local.discussionStartedAt = null;
         local.selectedVoteId = null;
         local.lastVoteResult = null;
@@ -347,6 +397,7 @@ export function renderLocalPlayView({ local, packs, lang, onRerender, onExit, on
           el("h3", { className: "card-title", text: `📱 ${t("localTitle")}` }),
           el("span", { className: "muted local-setup-hint", text: t("localPlayersTitle") }),
           form,
+          nameErrorEl,
           list
         ]),
         settingsSlot,

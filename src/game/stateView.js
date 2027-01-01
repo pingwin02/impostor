@@ -73,6 +73,8 @@ function buildClientState(room, viewerId, now = Date.now()) {
     ? room.players.map((p) => ({
         playerId: p.id,
         playerName: p.name,
+        alive: p.alive,
+        eliminatedAtRound: p.eliminatedAtRound || null,
         notes: p.notes || []
       }))
     : null;

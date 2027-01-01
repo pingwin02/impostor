@@ -1,4 +1,4 @@
-import { el, formatDuration, showToast } from "../utils/dom.js";
+import { el, formatDuration } from "../utils/dom.js";
 import { apiUrl } from "../utils/basePath.js";
 import {
   playGameOverSound,
@@ -8,20 +8,41 @@ import {
   playVoteResultSound,
   playNewRoundSound
 } from "../utils/sound.js";
-import { createVoteResultHeader } from "../components/voteResultHeader.js";
+import { createVoteResultHeader, createVoteResultDetails } from "../components/voteResultHeader.js";
 import { createWinnerSummaryCard } from "../components/winnerBanner.js";
-import { createNotesPanel } from "../components/notesPanel.js";
+import { createNotesPanel, normalizeNoteText } from "../components/notesPanel.js";
+import { createLocalVotingPanel, openRoleReminderModal } from "../components/localVotePanel.js";
 import { saveLocalSession, clearLocalSession } from "../utils/storage.js";
+
+function findNextStarter(players, eliminatedSet, startAfterId, includeStart = false) {
+  if (!players.length) {
+    return null;
+  }
+  const idx = players.findIndex((p) => p.id === startAfterId);
+  if (idx === -1) {
+    return players.find((p) => !eliminatedSet.has(p.id)) || null;
+  }
+  const startOffset = includeStart ? 0 : 1;
+  for (let offset = startOffset; offset < players.length; offset += 1) {
+    const candidate = players[(idx + offset) % players.length];
+    if (!eliminatedSet.has(candidate.id)) {
+      return candidate;
+    }
+  }
+  return null;
+}
 
 function getAlivePlayers(local) {
   const eliminated = new Set(local.eliminatedIds || []);
   return local.deal.players.filter((p) => !eliminated.has(p.id));
 }
 
-function getOrderedAlivePlayers(local) {
-  const alive = getAlivePlayers(local);
-  const starterIdx = alive.findIndex((p) => p.id === local.deal.starterPlayerId);
-  return starterIdx >= 0 ? [...alive.slice(starterIdx), ...alive.slice(0, starterIdx)] : alive;
+function getCurrentRoundStarter(local) {
+  const eliminatedSet = new Set(local.eliminatedIds || []);
+  const roundKey = local.round || 1;
+  const savedId = local.roundStarters ? local.roundStarters[roundKey] || local.roundStarters[String(roundKey)] : null;
+  const baseId = savedId || local.deal.starterPlayerId;
+  return findNextStarter(local.deal.players, eliminatedSet, baseId, true);
 }
 
 function evaluateLocalOutcome(local, eliminatedPlayer) {
@@ -110,6 +131,7 @@ function finishLocalGame(local, onRerender, outcome = null) {
       category: local.deal.wordEntry.categorySlug,
       secretWord: local.deal.wordEntry.word,
       winnerFaction: local.winnerFaction,
+      winReason: local.winReason || "local_ended",
       durationSeconds: local.durationSeconds,
       roundsPlayed: local.round || 1,
       playerCount: local.deal.players.length,
@@ -135,15 +157,14 @@ function getNoteRound(entry) {
   return typeof entry === "string" ? 1 : Number(entry.round) || 1;
 }
 
-function buildReadOnlyNotes(local, onRerender, t, canHostEdit = true) {
-  const starterIdx = local.deal.players.findIndex((p) => p.id === local.deal.starterPlayerId);
-  const allPlayers =
-    starterIdx >= 0
-      ? [...local.deal.players.slice(starterIdx), ...local.deal.players.slice(0, starterIdx)]
-      : local.deal.players;
-  const sharedNotes = allPlayers.map((p) => ({
+function buildReadOnlyNotes(local, lang, onRerender, t, canHostEdit = true, allowPeekRole = false) {
+  const eliminatedSet = new Set(local.eliminatedIds || []);
+  const eliminatedByRound = local.eliminatedByRound || {};
+  const sharedNotes = local.deal.players.map((p) => ({
     playerId: p.id,
     playerName: p.name,
+    alive: !eliminatedSet.has(p.id),
+    eliminatedAtRound: eliminatedByRound[p.id] || null,
     notes: (local.playerNotes[p.id] || []).map((entry, idx) => ({
       id: `${p.id}-${idx}`,
       round: getNoteRound(entry),
@@ -161,9 +182,18 @@ function buildReadOnlyNotes(local, onRerender, t, canHostEdit = true) {
       onRerender();
     }
   };
+  const onPeekRole = allowPeekRole
+    ? (playerId) => {
+        const player = local.deal.players.find((p) => p.id === playerId);
+        openRoleReminderModal(player, lang, t);
+      }
+    : null;
+  const currentStarter = getCurrentRoundStarter(local);
+  const roundStarters = currentStarter ? { [local.round || 1]: currentStarter.id } : local.roundStarters || {};
   return createNotesPanel({
     sharedNotes,
     currentRound: local.round || 1,
+    roundStarters,
     canEditOwn: false,
     canHostEdit,
     onDelete: canHostEdit ? deleteNoteAt : null,
@@ -182,9 +212,27 @@ function buildReadOnlyNotes(local, onRerender, t, canHostEdit = true) {
           }
           local.playerNotes[playerId] = list;
           saveLocalSession(local);
+          const targetPlayer = local.deal.players.find((p) => p.id === playerId);
+          const isAlive = !(local.eliminatedIds || []).includes(playerId);
+          if (
+            text &&
+            isAlive &&
+            targetPlayer &&
+            targetPlayer.reveal &&
+            normalizeNoteText(text) === normalizeNoteText(local.deal.wordEntry.word)
+          ) {
+            const winReason = targetPlayer.reveal.faction === "impostor" ? "word_guessed" : "word_revealed";
+            finishLocalGame(local, onRerender, {
+              winnerFaction: "impostor",
+              winReason,
+              winnerId: targetPlayer.id
+            });
+            return;
+          }
           onRerender();
         }
       : null,
+    onPeekRole,
     t
   });
 }
@@ -192,8 +240,7 @@ function buildReadOnlyNotes(local, onRerender, t, canHostEdit = true) {
 export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeaveActive, t }) {
   const roundLabel = t("round");
   const alivePlayers = getAlivePlayers(local);
-  const ordered = getOrderedAlivePlayers(local);
-  const starter = ordered[0] || null;
+  const starter = getCurrentRoundStarter(local);
   let timerInterval = null;
 
   const wrap = (node) => ({
@@ -206,20 +253,16 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
   });
 
   if (local.stage === "table") {
-    const eliminatedCount = (local.eliminatedIds || []).length;
-
     return wrap(
       el("div", { className: "stack" }, [
         buildRoundHeader(local, roundLabel, t("localTableTitle")),
         el("section", { className: "card stack" }, [
           el("div", { className: "starter-banner" }, [
             el("span", { className: "starter-banner-label", text: t("startsFirst") }),
-            el("div", { className: "starter-banner-name", text: `👉 ${starter ? starter.name : "-"}` }),
-            el("span", { className: "starter-banner-hint", text: t("clockwiseHint") })
-          ]),
-          eliminatedCount > 0 ? el("span", { className: "muted", text: t("localEliminatedSkip") }) : null
+            el("div", { className: "starter-banner-name", text: starter ? starter.name : "-" })
+          ])
         ]),
-        buildReadOnlyNotes(local, onRerender, t, true),
+        buildReadOnlyNotes(local, lang, onRerender, t, true, true),
         el("button", {
           type: "button",
           className: "btn btn-primary btn-block",
@@ -235,8 +278,9 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
         el("button", {
           type: "button",
           className: "btn btn-danger btn-block",
-          text: `🏁 ${t("endAndReveal")}`,
-          onClick: () => finishLocalGame(local, onRerender)
+          text: `🎯 ${t("impostorGuessedWord")}`,
+          onClick: () =>
+            finishLocalGame(local, onRerender, { winnerFaction: "impostor", winReason: "word_guessed", winnerId: null })
         }),
         el("button", {
           type: "button",
@@ -269,12 +313,13 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
           el("div", { className: "muted", text: t("phaseDiscussion") }),
           timerValueEl
         ]),
-        buildReadOnlyNotes(local, onRerender, t),
+        buildReadOnlyNotes(local, lang, onRerender, t, true, true),
         el("button", {
           type: "button",
           className: "btn btn-primary btn-block",
           text: `🗳️ ${t("startVoting")}`,
           onClick: () => {
+            local.localVotes = {};
             local.selectedVoteId = null;
             local.stage = "voting";
             saveLocalSession(local);
@@ -295,8 +340,9 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
         el("button", {
           type: "button",
           className: "btn btn-danger btn-block",
-          text: `🏁 ${t("endAndReveal")}`,
-          onClick: () => finishLocalGame(local, onRerender)
+          text: `🎯 ${t("impostorGuessedWord")}`,
+          onClick: () =>
+            finishLocalGame(local, onRerender, { winnerFaction: "impostor", winReason: "word_guessed", winnerId: null })
         }),
         el("button", {
           type: "button",
@@ -309,82 +355,42 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
   }
 
   if (local.stage === "voting") {
-    const grid = el(
-      "div",
-      { className: "vote-grid" },
-      alivePlayers.map((p) =>
-        el("button", {
-          type: "button",
-          className: `vote-btn ${local.selectedVoteId === p.id ? "selected" : ""}`,
-          text: p.name,
-          onClick: () => {
-            local.selectedVoteId = p.id;
-            saveLocalSession(local);
-            onRerender();
-          }
-        })
-      )
-    );
+    const { panel, confirmBtn } = createLocalVotingPanel({
+      local,
+      alivePlayers,
+      onRerender,
+      onConfirm: (result) => {
+        local.lastVoteResult = {
+          round: result.round,
+          tally: result.tally,
+          voteDetails: result.voteDetails,
+          eliminated: result.eliminated,
+          immunityTriggered: result.immunityTriggered,
+          noEliminationReason: result.noEliminationReason
+        };
+        const outcome = evaluateLocalOutcome(local, result.eliminatedPlayer);
+        if (outcome) {
+          finishLocalGame(local, onRerender, outcome);
+          return;
+        }
+        if (getAlivePlayers(local).length < 3) {
+          finishLocalGame(local, onRerender, null);
+          return;
+        }
+        local.stage = "vote_result";
+        saveLocalSession(local);
+        playVoteResultSound();
+        onRerender();
+      },
+      t
+    });
 
     return wrap(
       el("div", { className: "stack" }, [
         buildRoundHeader(local, roundLabel, t("phaseVoting")),
-        el("section", { className: "card stack" }, [
-          el("h3", { className: "card-title", text: `🗳️ ${t("localVoteTitle")}` }),
-          el("span", { className: "muted", text: t("localVoteHint") }),
-          grid,
-          el("button", {
-            type: "button",
-            className: `vote-btn btn-block ${local.selectedVoteId === "none" ? "selected" : ""}`,
-            text: `✋ ${t("localVoteNoOne")}`,
-            onClick: () => {
-              local.selectedVoteId = "none";
-              saveLocalSession(local);
-              onRerender();
-            }
-          })
-        ]),
-        el("button", {
-          type: "button",
-          className: `btn btn-primary btn-block ${local.selectedVoteId ? "" : "btn-inactive"}`,
-          text: `✓ ${t("localVoteConfirm")}`,
-          onClick: () => {
-            if (!local.selectedVoteId) {
-              showToast(t("localVotePickFirst"), "error");
-              return;
-            }
-            let target = null;
-            if (local.selectedVoteId === "none") {
-              local.lastVoteResult = { eliminated: null };
-            } else {
-              target = local.deal.players.find((p) => p.id === local.selectedVoteId) || null;
-              if (target) {
-                local.eliminatedIds = [...(local.eliminatedIds || []), target.id];
-              }
-              local.lastVoteResult = { eliminated: target };
-            }
-            const outcome = evaluateLocalOutcome(local, target);
-            if (outcome) {
-              finishLocalGame(local, onRerender, outcome);
-              return;
-            }
-            if (getAlivePlayers(local).length < 3) {
-              finishLocalGame(local, onRerender, null);
-              return;
-            }
-            local.stage = "vote_result";
-            saveLocalSession(local);
-            playVoteResultSound();
-            onRerender();
-          }
-        }),
-        buildReadOnlyNotes(local, onRerender, t, false),
-        el("button", {
-          type: "button",
-          className: "btn btn-danger btn-block",
-          text: `🏁 ${t("endAndReveal")}`,
-          onClick: () => finishLocalGame(local, onRerender)
-        }),
+        panel,
+        confirmBtn,
+        buildReadOnlyNotes(local, lang, onRerender, t, false, true),
         el("button", {
           type: "button",
           className: "btn btn-ghost btn-block",
@@ -396,19 +402,32 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
   }
 
   if (local.stage === "vote_result") {
-    const eliminated = local.lastVoteResult ? local.lastVoteResult.eliminated : null;
+    const res = local.lastVoteResult || { eliminated: null, tally: {}, voteDetails: [], noEliminationReason: "tie" };
+    const reasonMap = {
+      tie: t("reasonTie"),
+      abstain_majority: t("reasonAbstain"),
+      no_votes: t("reasonNoVotes"),
+      phantom_immunity: t("reasonPhantom")
+    };
     const resultNode = createVoteResultHeader({
-      eliminated: eliminated
-        ? { name: eliminated.name, faction: eliminated.reveal.faction, role: eliminated.reveal.role }
-        : null,
-      noEliminationReason: t("reasonTie"),
+      eliminated: res.eliminated,
+      noEliminationReason: reasonMap[res.noEliminationReason] || t("reasonTie"),
       t
     });
 
     return wrap(
       el("div", { className: "stack" }, [
         buildRoundHeader(local, roundLabel, t("phaseVoteResult")),
-        el("section", { className: "card stack" }, [resultNode]),
+        el("section", { className: "card stack" }, [
+          resultNode,
+          createVoteResultDetails({
+            tally: res.tally,
+            voteDetails: res.voteDetails,
+            players: local.deal.players,
+            showDetails: true,
+            t
+          })
+        ]),
         el("button", {
           type: "button",
           className: "btn btn-success btn-block",
@@ -421,7 +440,10 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
               finishLocalGame(local, onRerender, timeOutcome);
               return;
             }
+            const nextStarter = getCurrentRoundStarter({ ...local, round: nextRound });
             local.round = nextRound;
+            local.roundStarters = { ...(local.roundStarters || {}), [nextRound]: nextStarter ? nextStarter.id : null };
+            local.localVotes = {};
             local.selectedVoteId = null;
             local.lastVoteResult = null;
             local.stage = "table";
@@ -429,12 +451,6 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
             playNewRoundSound();
             onRerender();
           }
-        }),
-        el("button", {
-          type: "button",
-          className: "btn btn-danger btn-block",
-          text: `🏁 ${t("endAndReveal")}`,
-          onClick: () => finishLocalGame(local, onRerender)
         }),
         el("button", {
           type: "button",
@@ -463,9 +479,25 @@ export function renderLocalSessionView({ local, lang, onRerender, onExit, onLeav
     t
   });
 
+  const lastVote = local.lastVoteResult;
+  const lastVoteCard =
+    lastVote && lastVote.voteDetails && lastVote.voteDetails.length > 0
+      ? el("section", { className: "card stack" }, [
+          el("h3", { className: "card-title", text: `🗳️ ${t("lastVoteSummaryTitle")}` }),
+          createVoteResultDetails({
+            tally: lastVote.tally,
+            voteDetails: lastVote.voteDetails,
+            players: local.deal.players,
+            showDetails: true,
+            t
+          })
+        ])
+      : null;
+
   return wrap(
     el("div", { className: "stack" }, [
       summaryCard,
+      lastVoteCard,
       el("section", { className: "card stack" }, [
         el("h3", { className: "card-title", text: `🎭 ${t("rolesRevealTitle")}` }),
         el(

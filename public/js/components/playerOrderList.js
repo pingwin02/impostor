@@ -1,4 +1,4 @@
-import { el } from "../utils/dom.js";
+import { el, openModal, closeModal, capitalizeFirst, formatPlayerName } from "../utils/dom.js";
 
 function createDragHandleIcon() {
   const ns = "http://www.w3.org/2000/svg";
@@ -20,30 +20,136 @@ function createDragHandleIcon() {
   return svg;
 }
 
-export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onReorder, onRemove }) {
+function openEditPlayerModal({ initialName, players, currentIdx, labels, onSave }) {
+  const errorEl = el("span", { className: "field-error hidden" });
+  const input = el("input", {
+    type: "text",
+    className: "input",
+    maxlength: "24",
+    autocapitalize: "words",
+    autocomplete: "off",
+    placeholder: labels.placeholder || "",
+    onInput: (e) => {
+      const formatted = capitalizeFirst(e.target.value);
+      if (e.target.value !== formatted) {
+        e.target.value = formatted;
+      }
+      if (formatted.trim()) {
+        input.classList.remove("input-invalid");
+      }
+      errorEl.classList.add("hidden");
+      errorEl.textContent = "";
+    }
+  });
+  input.value = initialName;
+
+  const form = el(
+    "form",
+    {
+      className: "stack",
+      onSubmit: (e) => {
+        e.preventDefault();
+        const nextName = formatPlayerName(input.value);
+        if (!nextName) {
+          input.classList.add("input-invalid");
+          input.focus();
+          return;
+        }
+        const duplicate = players.some((p, i) => i !== currentIdx && p.toLowerCase() === nextName.toLowerCase());
+        if (duplicate) {
+          input.classList.add("input-invalid");
+          if (labels.nameTaken) {
+            errorEl.textContent = labels.nameTaken;
+            errorEl.classList.remove("hidden");
+          }
+          input.focus();
+          return;
+        }
+        closeModal();
+        onSave(nextName);
+      }
+    },
+    [
+      el("h3", { className: "card-title", text: labels.editTitle || labels.editLabel }),
+      input,
+      errorEl,
+      el("button", { type: "submit", className: "btn btn-primary btn-block", text: labels.saveLabel || "Save" }),
+      el("button", {
+        type: "button",
+        className: "btn btn-ghost btn-block",
+        text: labels.cancelLabel || "Cancel",
+        onClick: closeModal
+      })
+    ]
+  );
+
+  openModal(form);
+  requestAnimationFrame(() => {
+    input.focus();
+    input.select();
+  });
+}
+
+export function createPlayerOrderList({
+  players,
+  kickLabel,
+  hostLabel = "",
+  editLabels = null,
+  onReorder,
+  onEdit = null,
+  onRemove
+}) {
   const container = el("div", { className: "player-order-list" });
   const rowNodes = [];
   let dragState = null;
 
-  function clearDropIndicators() {
-    for (const node of rowNodes) {
-      node.classList.remove("drop-before", "drop-after");
+  function findDropIndex(dragCenterY) {
+    let bestIdx = dragState.fromIdx;
+    let bestDist = Infinity;
+    for (let i = 0; i < dragState.baseCenters.length; i += 1) {
+      const dist = Math.abs(dragCenterY - dragState.baseCenters[i]);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  function updateIndexLabels(fromIdx, toIdx) {
+    for (let i = 0; i < rowNodes.length; i += 1) {
+      const idxEl = rowNodes[i].querySelector(".player-order-index");
+      if (!idxEl) {
+        continue;
+      }
+      if (i === fromIdx) {
+        idxEl.textContent = `${toIdx + 1}.`;
+      } else if (toIdx > fromIdx && i > fromIdx && i <= toIdx) {
+        idxEl.textContent = `${i}.`;
+      } else if (toIdx < fromIdx && i >= toIdx && i < fromIdx) {
+        idxEl.textContent = `${i + 2}.`;
+      } else {
+        idxEl.textContent = `${i + 1}.`;
+      }
     }
   }
 
-  function findDropIndex(clientY) {
-    let targetIdx = dragState.fromIdx;
+  function applySiblingShifts(toIdx) {
+    const { fromIdx, stride, placeholder, firstTop } = dragState;
     for (let i = 0; i < rowNodes.length; i += 1) {
-      const rect = rowNodes[i].getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      if (i < dragState.fromIdx && clientY < midY) {
-        return i;
+      if (i === fromIdx) {
+        continue;
       }
-      if (i > dragState.fromIdx && clientY > midY) {
-        targetIdx = i;
+      if (toIdx > fromIdx && i > fromIdx && i <= toIdx) {
+        rowNodes[i].style.transform = `translateY(${-stride}px)`;
+      } else if (toIdx < fromIdx && i >= toIdx && i < fromIdx) {
+        rowNodes[i].style.transform = `translateY(${stride}px)`;
+      } else {
+        rowNodes[i].style.transform = "";
       }
     }
-    return targetIdx;
+    placeholder.style.top = `${firstTop + toIdx * stride}px`;
+    updateIndexLabels(fromIdx, toIdx);
   }
 
   function updateDragPosition() {
@@ -51,15 +157,14 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
       return;
     }
     const scrollDelta = container.scrollTop - dragState.startScrollTop;
-    const deltaY = dragState.lastClientY - dragState.startY + scrollDelta;
+    const rawDelta = dragState.lastClientY - dragState.startY + scrollDelta;
+    const deltaY = Math.max(dragState.minDelta, Math.min(dragState.maxDelta, rawDelta));
     dragState.row.style.transform = `translateY(${deltaY}px)`;
-    const nextIdx = findDropIndex(dragState.lastClientY);
-    dragState.toIdx = nextIdx;
-    clearDropIndicators();
-    if (nextIdx < dragState.fromIdx) {
-      rowNodes[nextIdx].classList.add("drop-before");
-    } else if (nextIdx > dragState.fromIdx) {
-      rowNodes[nextIdx].classList.add("drop-after");
+    const dragCenterY = dragState.baseCenters[dragState.fromIdx] + deltaY;
+    const nextIdx = findDropIndex(dragCenterY);
+    if (nextIdx !== dragState.toIdx) {
+      dragState.toIdx = nextIdx;
+      applySiblingShifts(nextIdx);
     }
   }
 
@@ -67,19 +172,22 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
     if (!dragState) {
       return;
     }
-    const rect = container.getBoundingClientRect();
-    const edge = 42;
-    let speed = 0;
-    if (dragState.lastClientY < rect.top + edge) {
-      speed = -Math.ceil(((rect.top + edge - dragState.lastClientY) / edge) * 8);
-    } else if (dragState.lastClientY > rect.bottom - edge) {
-      speed = Math.ceil(((dragState.lastClientY - (rect.bottom - edge)) / edge) * 8);
-    }
-    if (speed !== 0) {
-      const prev = container.scrollTop;
-      container.scrollTop += speed;
-      if (container.scrollTop !== prev) {
-        updateDragPosition();
+    const maxScrollTop = Math.max(0, dragState.initialScrollHeight - container.clientHeight);
+    if (maxScrollTop > 0) {
+      const rect = container.getBoundingClientRect();
+      const edge = 42;
+      let speed = 0;
+      if (dragState.lastClientY < rect.top + edge) {
+        speed = -Math.ceil(((rect.top + edge - dragState.lastClientY) / edge) * 8);
+      } else if (dragState.lastClientY > rect.bottom - edge) {
+        speed = Math.ceil(((dragState.lastClientY - (rect.bottom - edge)) / edge) * 8);
+      }
+      if (speed !== 0) {
+        const nextScroll = Math.max(0, Math.min(maxScrollTop, container.scrollTop + speed));
+        if (nextScroll !== container.scrollTop) {
+          container.scrollTop = nextScroll;
+          updateDragPosition();
+        }
       }
     }
     dragState.rafId = requestAnimationFrame(stepAutoScroll);
@@ -89,6 +197,9 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
     if (!dragState || e.pointerId !== dragState.pointerId) {
       return;
     }
+    if (e.cancelable) {
+      e.preventDefault();
+    }
     dragState.lastClientY = e.clientY;
     updateDragPosition();
   }
@@ -97,13 +208,27 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
     if (!dragState || e.pointerId !== dragState.pointerId) {
       return;
     }
-    const { row, fromIdx, toIdx, rafId } = dragState;
+    const { row, placeholder, captureTarget, pointerId, fromIdx, toIdx, rafId } = dragState;
     if (rafId) {
       cancelAnimationFrame(rafId);
     }
+    if (captureTarget && typeof captureTarget.releasePointerCapture === "function") {
+      try {
+        captureTarget.releasePointerCapture(pointerId);
+      } catch {
+        void 0;
+      }
+    }
+    container.classList.remove("is-reordering");
     row.classList.remove("is-dragging");
-    row.style.transform = "";
-    clearDropIndicators();
+    for (let i = 0; i < rowNodes.length; i += 1) {
+      rowNodes[i].style.transform = "";
+      const idxEl = rowNodes[i].querySelector(".player-order-index");
+      if (idxEl) {
+        idxEl.textContent = `${i + 1}.`;
+      }
+    }
+    placeholder.remove();
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerup", finishDrag);
     window.removeEventListener("pointercancel", finishDrag);
@@ -117,19 +242,48 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
     if (dragState || players.length < 2) {
       return;
     }
-    e.preventDefault();
+    if (e.cancelable) {
+      e.preventDefault();
+    }
+    const captureTarget = e.currentTarget;
+    if (captureTarget && typeof captureTarget.setPointerCapture === "function") {
+      try {
+        captureTarget.setPointerCapture(e.pointerId);
+      } catch {
+        void 0;
+      }
+    }
+    const gap = parseFloat(window.getComputedStyle(container).rowGap) || 6;
+    const rowHeight = row.offsetHeight;
+    const stride = rowHeight + gap;
+    const firstTop = rowNodes[0].offsetTop;
+    const baseCenters = rowNodes.map((node) => node.offsetTop + node.offsetHeight / 2);
+    const placeholder = el("div", { className: "player-drop-placeholder" });
+    placeholder.style.height = `${rowHeight}px`;
+    placeholder.style.top = `${firstTop + fromIdx * stride}px`;
+    container.appendChild(placeholder);
+
     dragState = {
       pointerId: e.pointerId,
+      captureTarget,
       row,
+      placeholder,
       fromIdx,
       toIdx: fromIdx,
+      stride,
+      firstTop,
+      baseCenters,
+      minDelta: -fromIdx * stride,
+      maxDelta: (rowNodes.length - 1 - fromIdx) * stride,
+      initialScrollHeight: container.scrollHeight,
       startY: e.clientY,
       lastClientY: e.clientY,
       startScrollTop: container.scrollTop,
       rafId: null
     };
+    container.classList.add("is-reordering");
     row.classList.add("is-dragging");
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
     window.addEventListener("pointerup", finishDrag);
     window.addEventListener("pointercancel", finishDrag);
     dragState.rafId = requestAnimationFrame(stepAutoScroll);
@@ -144,6 +298,24 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
       },
       [createDragHandleIcon()]
     );
+    const editBtn =
+      typeof onEdit === "function" && editLabels
+        ? el("button", {
+            type: "button",
+            className: "player-order-btn",
+            title: editLabels.editLabel,
+            "aria-label": `${editLabels.editLabel} ${name}`,
+            text: "✎",
+            onClick: () =>
+              openEditPlayerModal({
+                initialName: name,
+                players,
+                currentIdx: idx,
+                labels: editLabels,
+                onSave: (nextName) => onEdit(idx, nextName)
+              })
+          })
+        : null;
     const removeBtn = el("button", {
       type: "button",
       className: "player-order-btn player-order-remove",
@@ -151,6 +323,7 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
       text: "×",
       onClick: () => onRemove(idx)
     });
+    const actions = el("div", { className: "player-order-actions" }, [editBtn, removeBtn]);
     const row = el("div", { className: "player-order-row" }, [
       handle,
       el("span", { className: "player-order-index", text: `${idx + 1}.` }),
@@ -159,7 +332,7 @@ export function createPlayerOrderList({ players, kickLabel, hostLabel = "", onRe
         title: idx === 0 && hostLabel ? hostLabel : null,
         text: idx === 0 ? `👑 ${name}` : name
       }),
-      removeBtn
+      actions
     ]);
 
     handle.addEventListener("pointerdown", (e) => startDrag(e, row, idx));

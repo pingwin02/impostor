@@ -221,3 +221,18 @@ export function appendInlineCode(target, rawText, codeClass = "changelog-code") 
     }
   }
 }
+
+export function buildBarRow(label, count, total, tone = "primary", unit = "") {
+  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+  const fill = el("div", { className: `stats-bar-fill fill-${tone}` });
+  fill.style.width = `${pct}%`;
+  const badgeCls = tone === "primary" ? "badge slider-badge-primary" : `badge badge-${tone}`;
+  const valueText = unit ? `${count} ${unit} (${pct}%)` : `${count} (${pct}%)`;
+  return el("div", { className: "stats-bar-row" }, [
+    el("div", { className: "row space-between" }, [
+      el("span", { text: label }),
+      el("span", { className: badgeCls, text: valueText })
+    ]),
+    el("div", { className: "stats-bar-track" }, [fill])
+  ]);
+}

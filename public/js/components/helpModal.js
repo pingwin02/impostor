@@ -1,4 +1,5 @@
 import { el, openModal, closeModal, appendInlineCode } from "../utils/dom.js";
+import { getRareRoleWinDot } from "./rolesSelector.js";
 
 const TABS = [
   { id: "rules", labelKey: "helpTabRules" },
@@ -35,17 +36,26 @@ const FLOW_ITEMS = [
 const ROLE_GROUPS = [
   {
     key: "factionCivilian",
+    tabLabelKey: "statsFactionCivilian",
+    emoji: "🟢",
     faction: "civilian",
+    disclaimerKey: "rolesDisclaimerCivilian",
     roles: ["civilian", "inquisitor", "lawyer", "inspector", "analyst"]
   },
   {
     key: "factionImpostor",
+    tabLabelKey: "statsFactionImpostor",
+    emoji: "🔴",
     faction: "impostor",
+    disclaimerKey: "rolesDisclaimerImpostor",
     roles: ["impostor", "provoker", "demagogue", "infiltrator", "spy"]
   },
   {
     key: "factionRare",
+    tabLabelKey: "helpRoleTabRare",
+    emoji: "🟣",
     faction: "rare",
+    disclaimerKey: "rolesDisclaimerRare",
     roles: ["paranoid", "assassin", "crownWitness", "timeMaster", "copycat", "phantom"]
   }
 ];
@@ -66,45 +76,34 @@ function buildInfoItems(items, t) {
   );
 }
 
-function buildRolesTab(t) {
-  const nodes = [
+function buildRolesTab(t, activeFaction) {
+  const group = ROLE_GROUPS.find((g) => g.faction === activeFaction) || ROLE_GROUPS[0];
+  return el("div", { className: "stack" }, [
     el("div", { className: "banner banner-note muted" }, [
       el("span", { className: "banner-note-icon", text: "ℹ️" }),
-      el("span", { className: "banner-note-text", text: t("rolesDisclaimerBase") })
-    ])
-  ];
-
-  for (const group of ROLE_GROUPS) {
-    nodes.push(el("div", { className: "role-group-title", text: t(group.key) }));
-    if (group.faction === "rare") {
-      nodes.push(
-        el("div", { className: "banner banner-note muted" }, [
-          el("span", { className: "banner-note-icon", text: "ℹ️" }),
-          el("span", { className: "banner-note-text", text: t("rolesDisclaimerRare") })
-        ])
-      );
-    }
-    nodes.push(
-      el(
-        "div",
-        { className: "stack" },
-        group.roles.map((roleKey) =>
-          el("div", { className: `help-role-card faction-${group.faction}` }, [
-            el("div", { className: "row space-between" }, [
-              el("strong", { className: "help-role-name", text: t(`roles.${roleKey}.name`) }),
-              el("span", {
-                className: `badge badge-${group.faction}`,
-                text: t(`helpRoleMeta.${roleKey}`)
-              })
-            ]),
-            el("span", { className: "muted help-role-desc", text: t(`helpRoles.${roleKey}`) })
-          ])
-        )
-      )
-    );
-  }
-
-  return el("div", { className: "stack" }, nodes);
+      el("span", { className: "banner-note-text", text: t(group.disclaimerKey) })
+    ]),
+    el(
+      "div",
+      { className: "stack" },
+      group.roles.map((roleKey) => {
+        const winDot = group.faction === "rare" ? getRareRoleWinDot(roleKey) : "";
+        return el("div", { className: `help-role-card faction-${group.faction}` }, [
+          el("div", { className: "row space-between" }, [
+            el("strong", {
+              className: "help-role-name",
+              text: `${t(`roles.${roleKey}.name`)}${winDot ? ` ${winDot}` : ""}`
+            }),
+            el("span", {
+              className: `badge badge-${group.faction}`,
+              text: t(`helpRoleMeta.${roleKey}`)
+            })
+          ]),
+          el("span", { className: "muted help-role-desc", text: t(`helpRoles.${roleKey}`) })
+        ]);
+      })
+    )
+  ]);
 }
 
 function buildPacksTab(t) {
@@ -133,7 +132,9 @@ function buildPacksTab(t) {
 
 export function openHowToPlayModal(t) {
   let activeTab = "rules";
+  let activeRoleFaction = "civilian";
   const tabsBar = el("div", { className: "tabs help-tabs" });
+  const roleSubtabsBar = el("div", { className: "tabs help-tabs help-subtabs hidden" });
   const contentMount = el("div", { className: "help-tab-mount" });
 
   const renderTab = () => {
@@ -154,13 +155,34 @@ export function openHowToPlayModal(t) {
       )
     );
 
+    const isRolesTab = activeTab === "roles";
+    roleSubtabsBar.classList.toggle("hidden", !isRolesTab);
+    if (isRolesTab) {
+      roleSubtabsBar.replaceChildren(
+        ...ROLE_GROUPS.map((group) =>
+          el("button", {
+            type: "button",
+            className: `tab-btn ${activeRoleFaction === group.faction ? `active faction-${group.faction}` : ""}`,
+            text: `${group.emoji} ${t(group.tabLabelKey)}`,
+            onClick: () => {
+              if (activeRoleFaction === group.faction) {
+                return;
+              }
+              activeRoleFaction = group.faction;
+              renderTab();
+            }
+          })
+        )
+      );
+    }
+
     const panel =
       activeTab === "rules"
         ? buildInfoItems(RULES_ITEMS, t)
         : activeTab === "flow"
           ? buildInfoItems(FLOW_ITEMS, t)
           : activeTab === "roles"
-            ? buildRolesTab(t)
+            ? buildRolesTab(t, activeRoleFaction)
             : buildPacksTab(t);
 
     contentMount.replaceChildren(el("div", { className: "help-tab-content" }, [panel]));
@@ -181,6 +203,7 @@ export function openHowToPlayModal(t) {
         })
       ]),
       tabsBar,
+      roleSubtabsBar,
       contentMount,
       el("button", {
         type: "button",

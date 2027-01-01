@@ -45,13 +45,7 @@ function createApp(options = {}) {
 
 async function startServer() {
   const instance = createApp();
-  const wordCountPl = instance.db.getWordCount("pl");
-  const wordCountEn = instance.db.getWordCount("en");
-
-  if (wordCountPl === 0 || wordCountEn === 0) {
-    console.info("[seed] No words found in database — running initial seed...");
-    seedFromCatalog(instance.db);
-  }
+  seedFromCatalog(instance.db);
 
   instance.server.listen(PORT, "0.0.0.0", () => {
     console.info(`Impostor server listening on port ${PORT}`);

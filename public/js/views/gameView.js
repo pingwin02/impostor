@@ -1,7 +1,7 @@
 import { el, openModal, closeModal, formatDuration } from "../utils/dom.js";
 import { createSwipeCard } from "../components/swipeCard.js";
 import { createNotesPanel } from "../components/notesPanel.js";
-import { createVoteResultHeader } from "../components/voteResultHeader.js";
+import { createVoteResultHeader, createVoteResultDetails } from "../components/voteResultHeader.js";
 
 function buildAlertBanner(alert, myName, t) {
   if (!alert) {
@@ -117,9 +117,8 @@ export function renderGameView({
           el("span", { className: "starter-banner-label", text: youStart ? t("youStart") : t("startsFirst") }),
           el("div", {
             className: "starter-banner-name",
-            text: `👉 ${youStart ? t("youBadge") : starter ? starter.name : "-"}`
-          }),
-          el("span", { className: "starter-banner-hint", text: t("clockwiseHint") })
+            text: youStart ? t("youBadge") : starter ? starter.name : "-"
+          })
         ])
       ])
     );
@@ -348,40 +347,17 @@ export function renderGameView({
       t
     });
 
-    const tallyItems = Object.entries(res.tally)
-      .filter(([, count]) => count > 0)
-      .sort((a, b) => b[1] - a[1])
-      .map(([id, count]) => {
-        const label = id === "abstain" ? t("abstain") : state.players.find((p) => p.id === id)?.name || id;
-        return el("div", { className: "note-item" }, [
-          el("strong", { text: label }),
-          el("span", { className: "badge", text: `${count} ${t("votesShort")}` })
-        ]);
-      });
-
     const showDetails = Boolean(state.settings.showVoteDetails) && res.voteDetails.length > 0;
-    const detailItems = showDetails
-      ? res.voteDetails.map((d) =>
-          el("div", { className: "vote-detail-row" }, [
-            el("span", { className: "vote-detail-voter", text: d.voterName }),
-            el("span", { className: "vote-detail-arrow", text: "→" }),
-            el("span", {
-              className: `badge ${d.targetName ? "slider-badge-primary" : ""}`,
-              text: d.targetName || t("abstainedLabel")
-            })
-          ])
-        )
-      : [];
-
     nodes.push(
       el("section", { className: "card stack" }, [
         resultHeader,
-        el("div", { className: "divider" }),
-        el("strong", { text: t("voteBreakdown") }),
-        el("div", { className: "stack" }, tallyItems),
-        showDetails ? el("div", { className: "divider" }) : null,
-        showDetails ? el("strong", { text: t("whoVotedTitle") }) : null,
-        showDetails ? el("div", { className: "stack" }, detailItems) : null
+        createVoteResultDetails({
+          tally: res.tally,
+          voteDetails: res.voteDetails,
+          players: state.players,
+          showDetails,
+          t
+        })
       ])
     );
 

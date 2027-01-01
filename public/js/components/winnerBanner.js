@@ -32,6 +32,7 @@ export function getWinnerTone(winnerFaction) {
 export function getWinReasonText(reason, t) {
   const map = {
     word_guessed: t("winReasonWordGuessed"),
+    word_revealed: t("winReasonWordRevealed"),
     impostors_eliminated: t("winReasonImpostorsEliminated"),
     impostor_domination: t("winReasonDomination"),
     assassin_target_eliminated: t("winReasonAssassin"),

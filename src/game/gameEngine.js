@@ -3,8 +3,26 @@ const { PHASES, FACTIONS, ROLES, TIMING } = require("../config/constants");
 const { assignRoles, detectRolePreset, getRoleMeta, pickOne } = require("./roles");
 const { evaluateAfterVote, evaluateOnNewRound, resolveWinners } = require("./winConditions");
 const { buildClientState } = require("./stateView");
-const { addPlayerNote, updatePlayerNote, deletePlayerNote } = require("./notes");
+const { normalizeNoteText, addPlayerNote, updatePlayerNote, deletePlayerNote } = require("./notes");
 const { allCustomWordsHaveDecoys } = require("../db/database");
+
+function findNextStarter(players, startAfterId, includeStart = false) {
+  if (!players.length) {
+    return null;
+  }
+  const idx = players.findIndex((p) => p.id === startAfterId);
+  if (idx === -1) {
+    return players.find((p) => p.alive) || null;
+  }
+  const startOffset = includeStart ? 0 : 1;
+  for (let offset = startOffset; offset < players.length; offset += 1) {
+    const candidate = players[(idx + offset) % players.length];
+    if (candidate.alive) {
+      return candidate;
+    }
+  }
+  return null;
+}
 
 function pauseGameTimer(game, now = Date.now()) {
   if (game.timerRunningSince !== null) {
@@ -61,6 +79,7 @@ function startGame(room, db, now = Date.now(), rng = Math.random) {
   for (const player of room.players) {
     const info = assignments.get(player.id);
     player.alive = true;
+    player.eliminatedAtRound = null;
     player.role = info.role;
     player.apparentRole = info.apparentRole;
     player.faction = info.faction;
@@ -214,6 +233,7 @@ function finalizeVoting(room, db, onRevengeTimeout, now = Date.now()) {
       });
     } else if (candidate) {
       candidate.alive = false;
+      candidate.eliminatedAtRound = room.game.round;
       eliminatedPlayer = candidate;
     }
   }
@@ -312,7 +332,7 @@ function timeoutRevenge(room, db, now = Date.now()) {
   return { ok: true };
 }
 
-function startNextRound(room, db, now = Date.now(), rng = Math.random) {
+function startNextRound(room, db, now = Date.now()) {
   if (room.phase !== PHASES.VOTE_RESULT) {
     return { error: "invalid_phase" };
   }
@@ -324,8 +344,7 @@ function startNextRound(room, db, now = Date.now(), rng = Math.random) {
     return { ok: true, phase: PHASES.GAMEOVER };
   }
 
-  const alivePlayers = room.players.filter((p) => p.alive);
-  const starter = pickOne(alivePlayers, rng);
+  const starter = findNextStarter(room.players, room.game.starterPlayerId, true);
   room.game.round = nextRound;
   room.game.starterPlayerId = starter ? starter.id : null;
   if (!room.game.roundStarters) {
@@ -343,8 +362,8 @@ function startNextRound(room, db, now = Date.now(), rng = Math.random) {
   return { ok: true, phase: PHASES.CIRCLE };
 }
 
-function impostorGuessedWord(room, impostorId, db, now = Date.now()) {
-  if (room.phase !== PHASES.CIRCLE && room.phase !== PHASES.DISCUSSION) {
+function impostorGuessedWord(room, impostorId, db, now = Date.now(), winReason = "word_guessed") {
+  if (room.phase !== PHASES.CIRCLE && room.phase !== PHASES.DISCUSSION && room.phase !== PHASES.DEFENSE) {
     return { error: "invalid_phase" };
   }
   clearPhaseTimers(room);
@@ -354,13 +373,29 @@ function impostorGuessedWord(room, impostorId, db, now = Date.now()) {
     room,
     {
       winnerFaction: FACTIONS.IMPOSTOR,
-      winReason: "word_guessed",
+      winReason,
       guesserName: guesser ? guesser.name : null
     },
     db,
     now
   );
   return { ok: true };
+}
+
+function checkImpostorClueGuess(room, playerId, text, db, now = Date.now()) {
+  if (!room.game || !room.game.wordEntry || !text) {
+    return false;
+  }
+  const player = room.players.find((p) => p.id === playerId && p.alive);
+  if (!player) {
+    return false;
+  }
+  if (normalizeNoteText(text) !== normalizeNoteText(room.game.wordEntry.word)) {
+    return false;
+  }
+  const reason = player.faction === FACTIONS.IMPOSTOR ? "word_guessed" : "word_revealed";
+  const res = impostorGuessedWord(room, player.id, db, now, reason);
+  return Boolean(res.ok);
 }
 
 function triggerInquisition(room, actorId, targetId, now = Date.now()) {
@@ -513,6 +548,7 @@ function returnToLobby(room, now = Date.now()) {
   room.game = null;
   for (const player of room.players) {
     player.alive = true;
+    player.eliminatedAtRound = null;
     player.role = null;
     player.apparentRole = null;
     player.faction = null;
@@ -535,6 +571,7 @@ module.exports = {
   timeoutRevenge,
   startNextRound,
   impostorGuessedWord,
+  checkImpostorClueGuess,
   triggerInquisition,
   triggerObjection,
   addPlayerNote,

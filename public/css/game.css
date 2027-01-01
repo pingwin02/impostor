@@ -408,7 +408,15 @@
   border: 1px solid var(--md-outline);
   background: var(--md-surface-container);
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   display: flex;
+}
+
+.swipe-card-wrap * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .swipe-secret {
@@ -801,7 +809,115 @@
 }
 
 .notes-list-log {
-  max-height: 420px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+  max-height: 460px;
+}
+
+.note-player-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-high);
+  min-width: 0;
+}
+
+.note-player-group.is-eliminated {
+  opacity: 0.65;
+}
+
+.note-player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.note-player-header .row {
+  min-width: 0;
+}
+
+.note-player-header strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-player-rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.note-round-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  font-size: 0.86rem;
+}
+
+.note-round-label {
+  font-weight: 600;
+  color: var(--md-primary);
+  white-space: nowrap;
+}
+
+.local-vote-list {
+  max-height: 415px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.local-vote-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-high);
+}
+
+.local-vote-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.local-vote-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.local-vote-chip {
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--md-outline);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.local-vote-chip.selected {
+  border-color: var(--md-primary);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-weight: 700;
 }
 
 .note-round-header {
@@ -902,6 +1018,9 @@
   border-radius: var(--radius-md);
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .pass-player-name {
@@ -965,16 +1084,19 @@
 }
 
 .player-order-list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
   max-height: 290px;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 4px 6px 4px 0;
 }
 
 .player-order-row {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -989,31 +1111,36 @@
     border-color 0.12s ease;
 }
 
+.player-order-list.is-reordering .player-order-row:not(.is-dragging) {
+  transition: transform 0.14s ease;
+}
+
 .player-order-row.is-dragging {
   z-index: 10;
   cursor: grabbing;
+  background: var(--md-surface-container-highest);
   border-color: var(--md-primary);
-  box-shadow: var(--md-elevation-2);
-  opacity: 0.94;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  opacity: 1;
+  transition: none;
 }
 
-.player-order-row.drop-before::before,
-.player-order-row.drop-after::after {
-  content: "";
+.player-order-row.is-dragging .player-drag-handle,
+.player-order-row.is-dragging .player-order-index {
+  color: var(--md-primary);
+  font-weight: 700;
+}
+
+.player-drop-placeholder {
   position: absolute;
-  left: 6px;
+  left: 0;
   right: 6px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--md-primary);
-}
-
-.player-order-row.drop-before::before {
-  top: -4px;
-}
-
-.player-order-row.drop-after::after {
-  bottom: -4px;
+  z-index: 0;
+  border-radius: var(--radius-sm);
+  border: 2px dashed var(--md-primary);
+  background: color-mix(in srgb, var(--md-primary) 12%, transparent);
+  pointer-events: none;
+  transition: top 0.12s ease;
 }
 
 .player-drag-handle {
@@ -1169,7 +1296,8 @@
 
   .role-grid,
   .vote-grid,
-  .pack-grid {
+  .pack-grid,
+  .notes-list-log {
     grid-template-columns: 1fr;
   }
 }

@@ -1,5 +1,18 @@
 import { el } from "../utils/dom.js";
 
+const RARE_ROLE_WIN_DOTS = {
+  paranoid: "🟢",
+  assassin: "🟣",
+  crownWitness: "🟢",
+  timeMaster: "🟣",
+  copycat: "🟢🔴🟣",
+  phantom: "🟣"
+};
+
+export function getRareRoleWinDot(roleKey) {
+  return RARE_ROLE_WIN_DOTS[roleKey] || "";
+}
+
 const ROLE_GROUPS = [
   {
     key: "factionCivilian",
@@ -275,6 +288,10 @@ export function buildRolesSection({
       const isEnabled = !locked && Boolean(enabledRoles[roleKey]);
       const activeCls = isEnabled ? `active-${group.faction}` : "";
       const lockedCls = locked ? "role-locked" : "";
+      const winDot = group.faction === "rare" ? getRareRoleWinDot(roleKey) : "";
+      const prefix = locked ? "🔒 " : isEnabled ? "✓ " : "";
+      const suffix = winDot ? ` ${winDot}` : "";
+      const roleName = `${prefix}${t(`roles.${roleKey}.name`)}${suffix}`;
       grid.appendChild(
         el(
           "button",
@@ -293,7 +310,7 @@ export function buildRolesSection({
           [
             el("span", {
               className: "role-toggle-name",
-              text: `${locked ? "🔒 " : isEnabled ? "✓ " : ""}${t(`roles.${roleKey}.name`)}`
+              text: roleName
             }),
             el("span", { className: "role-toggle-desc", text: t(`helpRoleMeta.${roleKey}`) }),
             locked ? el("span", { className: "role-locked-reason", text: t("paranoidLockedReason") }) : null

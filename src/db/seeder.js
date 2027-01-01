@@ -9,19 +9,22 @@ function seedFromCatalog(db) {
   let totalAddedPl = 0;
   let totalAddedEn = 0;
 
-  for (const [slug, langs] of Object.entries(catalog)) {
-    const addedPl = db.insertWordsBatch(slug, "pl", langs.pl || []);
-    const addedEn = db.insertWordsBatch(slug, "en", langs.en || []);
-    totalAddedPl += addedPl;
-    totalAddedEn += addedEn;
-    console.info(`[seed] ${slug}: addedPl=${addedPl} addedEn=${addedEn}`);
+  db.db.exec("BEGIN");
+  try {
+    db.db.exec("DELETE FROM words");
+    for (const [slug, langs] of Object.entries(catalog)) {
+      const addedPl = db.insertWordsBatch(slug, "pl", langs.pl || []);
+      const addedEn = db.insertWordsBatch(slug, "en", langs.en || []);
+      totalAddedPl += addedPl;
+      totalAddedEn += addedEn;
+    }
+    db.db.exec("COMMIT");
+  } catch (err) {
+    db.db.exec("ROLLBACK");
+    throw err;
   }
 
-  console.info(`[seed] Done. Added ${totalAddedPl} PL and ${totalAddedEn} EN entries.`);
-  const packs = db.getPacks("pl");
-  for (const pack of packs) {
-    console.info(`[seed] Pack ${pack.emoji} ${pack.slug}: ${pack.count} words (PL)`);
-  }
+  console.info(`[seed] Synced ${totalAddedPl} PL and ${totalAddedEn} EN words.`);
   return { totalAddedPl, totalAddedEn };
 }
 

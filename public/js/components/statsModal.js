@@ -1,4 +1,4 @@
-import { el, openModal, closeModal } from "../utils/dom.js";
+import { el, openModal, closeModal, buildBarRow } from "../utils/dom.js";
 import { apiUrl } from "../utils/basePath.js";
 
 const TABS = [
@@ -47,20 +47,6 @@ function getCategoryLabel(cat, lang, t) {
   }
   const name = lang === "en" ? cat.nameEn : cat.namePl;
   return `${cat.emoji || "🎲"} ${name}`;
-}
-
-function buildBarRow(label, count, total, tone) {
-  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-  const fill = el("div", { className: `stats-bar-fill fill-${tone}` });
-  fill.style.width = `${pct}%`;
-  const badgeCls = tone === "primary" ? "badge slider-badge-primary" : `badge badge-${tone}`;
-  return el("div", { className: "stats-bar-row" }, [
-    el("div", { className: "row space-between" }, [
-      el("span", { text: label }),
-      el("span", { className: badgeCls, text: `${count} (${pct}%)` })
-    ]),
-    el("div", { className: "stats-bar-track" }, [fill])
-  ]);
 }
 
 function buildOverviewTab(stats, t) {

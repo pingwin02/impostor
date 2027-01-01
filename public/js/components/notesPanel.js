@@ -1,13 +1,51 @@
-import { el, openModal, closeModal } from "../utils/dom.js";
+import { el, openModal, closeModal, capitalizeFirst } from "../utils/dom.js";
 
-function openEditNoteModal({ playerName, round, initialText, canDelete, onSave, onDelete, t }) {
+export function normalizeNoteText(text) {
+  return String(text || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase();
+}
+
+function isDuplicateNote(sharedNotes, text, ignoreNoteId = null) {
+  const normalized = normalizeNoteText(text);
+  if (!normalized) {
+    return false;
+  }
+  return sharedNotes.some((entry) =>
+    (entry.notes || []).some((note) => note.id !== ignoreNoteId && normalizeNoteText(note.text) === normalized)
+  );
+}
+
+function openEditNoteModal({
+  playerName,
+  round,
+  initialText,
+  noteId = null,
+  sharedNotes = [],
+  canDelete,
+  onSave,
+  onDelete,
+  t
+}) {
+  const errorEl = el("span", { className: "field-error hidden" });
   const input = el("input", {
     type: "text",
     className: "input",
     maxlength: "140",
-    placeholder: t("noteTextPlaceholder")
+    autocapitalize: "sentences",
+    placeholder: t("noteTextPlaceholder"),
+    onInput: (e) => {
+      const formatted = capitalizeFirst(e.target.value);
+      if (e.target.value !== formatted) {
+        e.target.value = formatted;
+      }
+      input.classList.remove("input-invalid");
+      errorEl.classList.add("hidden");
+      errorEl.textContent = "";
+    }
   });
-  input.value = initialText || "";
+  input.value = capitalizeFirst(initialText || "");
 
   const form = el(
     "form",
@@ -15,7 +53,14 @@ function openEditNoteModal({ playerName, round, initialText, canDelete, onSave, 
       className: "stack",
       onSubmit: (e) => {
         e.preventDefault();
-        const val = input.value.trim();
+        const val = capitalizeFirst(input.value.trim());
+        if (val && isDuplicateNote(sharedNotes, val, noteId)) {
+          input.classList.add("input-invalid");
+          errorEl.textContent = t("errors.duplicate_note");
+          errorEl.classList.remove("hidden");
+          input.focus();
+          return;
+        }
         closeModal();
         onSave(val);
       }
@@ -24,6 +69,7 @@ function openEditNoteModal({ playerName, round, initialText, canDelete, onSave, 
       el("h3", { className: "card-title", text: `${t("othersNotesTab")} — ${t("round")} ${round}` }),
       el("span", { className: "muted", text: playerName }),
       input,
+      errorEl,
       el("div", { className: canDelete ? "grid-2" : "stack" }, [
         el("button", { type: "submit", className: "btn btn-primary btn-block", text: t("saveNoteLabel") }),
         canDelete
@@ -46,16 +92,35 @@ function openEditNoteModal({ playerName, round, initialText, canDelete, onSave, 
   requestAnimationFrame(() => input.focus());
 }
 
-function getOrderedRoundPlayers(sharedNotes, round, roundStarters) {
-  const starterId = roundStarters ? roundStarters[round] || roundStarters[String(round)] : null;
-  if (!starterId) {
-    return sharedNotes;
+function orderPlayersForDisplay(sharedNotes, currentRound, roundStarters) {
+  const starterId = roundStarters ? roundStarters[currentRound] || roundStarters[String(currentRound)] : null;
+  let rotated = sharedNotes;
+  if (starterId) {
+    const starterIdx = sharedNotes.findIndex((entry) => entry.playerId === starterId);
+    if (starterIdx >= 0) {
+      rotated = [...sharedNotes.slice(starterIdx), ...sharedNotes.slice(0, starterIdx)];
+    }
   }
-  const starterIdx = sharedNotes.findIndex((entry) => entry.playerId === starterId);
-  return starterIdx >= 0 ? [...sharedNotes.slice(starterIdx), ...sharedNotes.slice(0, starterIdx)] : sharedNotes;
+  const alive = rotated.filter((entry) => entry.alive !== false);
+  const eliminated = rotated.filter((entry) => entry.alive === false);
+  return [...alive, ...eliminated];
 }
 
-function buildRoundLogList({
+function shouldShowPlayerRound(entry, round, roundNotes, activeRound) {
+  if (roundNotes.length > 0) {
+    return true;
+  }
+  const eliminatedAt = Number(entry.eliminatedAtRound);
+  if (eliminatedAt > 0) {
+    return round <= eliminatedAt;
+  }
+  if (entry.alive === false && round === activeRound) {
+    return false;
+  }
+  return true;
+}
+
+function buildPlayerNotesList({
   sharedNotes,
   currentRound,
   roundStarters,
@@ -64,6 +129,7 @@ function buildRoundLogList({
   canHostEdit,
   onSaveNote,
   onDelete,
+  onPeekRole,
   t
 }) {
   const list = el("div", { className: "notes-list notes-list-log" });
@@ -73,22 +139,25 @@ function buildRoundLogList({
     activeRound,
     ...sharedNotes.flatMap((entry) => (entry.notes || []).map((n) => Number(n.round) || 1))
   );
+  const orderedPlayers = orderPlayersForDisplay(sharedNotes, activeRound, roundStarters);
 
-  for (let round = totalRounds; round >= 1; round -= 1) {
-    if (round < totalRounds) {
-      list.appendChild(el("div", { className: "divider note-round-divider" }));
-    }
-    list.appendChild(el("div", { className: "note-round-header", text: `${t("round")} ${round}` }));
+  for (const entry of orderedPlayers) {
+    const isEliminated = entry.alive === false;
+    const roundRows = [];
 
-    const isCurrentRound = round === activeRound;
-    const orderedPlayers = getOrderedRoundPlayers(sharedNotes, round, roundStarters);
-    for (const entry of orderedPlayers) {
-      const isOwnCurrent = Boolean(canEditOwn && myId && entry.playerId === myId && isCurrentRound);
-      const canEditEntry = Boolean(onSaveNote && (canHostEdit || isOwnCurrent));
-      const canDeleteEntry = Boolean(onDelete && (canHostEdit || isOwnCurrent));
+    for (let round = totalRounds; round >= 1; round -= 1) {
       const roundNotes = (entry.notes || [])
         .filter((n) => (Number(n.round) || 1) === round)
         .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+
+      if (!shouldShowPlayerRound(entry, round, roundNotes, activeRound)) {
+        continue;
+      }
+
+      const isCurrentRound = round === activeRound;
+      const isOwnCurrent = Boolean(canEditOwn && myId && entry.playerId === myId && isCurrentRound);
+      const canEditEntry = Boolean(onSaveNote && (canHostEdit || isOwnCurrent));
+      const canDeleteEntry = Boolean(onDelete && (canHostEdit || isOwnCurrent));
 
       if (roundNotes.length === 0) {
         const addMissingBtn = canEditEntry
@@ -103,6 +172,8 @@ function buildRoundLogList({
                   playerName: entry.playerName,
                   round,
                   initialText: "",
+                  noteId: null,
+                  sharedNotes,
                   canDelete: false,
                   onSave: (text) => {
                     if (text) {
@@ -115,10 +186,10 @@ function buildRoundLogList({
             })
           : null;
 
-        list.appendChild(
-          el("div", { className: "note-item" }, [
+        roundRows.push(
+          el("div", { className: "note-round-row" }, [
             el("span", { className: "note-item-body" }, [
-              el("strong", { text: `[${entry.playerName}] ` }),
+              el("span", { className: "note-round-label", text: `${t("round")} ${round}: ` }),
               el("em", { className: "note-missing", text: t("missingNoteLabel") })
             ]),
             addMissingBtn
@@ -143,6 +214,8 @@ function buildRoundLogList({
                           playerName: entry.playerName,
                           round,
                           initialText: note.text,
+                          noteId: note.id,
+                          sharedNotes,
                           canDelete: canDeleteEntry,
                           onSave: (text) => onSaveNote(entry.playerId, round, note.id, text),
                           onDelete: () => onSaveNote(entry.playerId, round, note.id, ""),
@@ -163,10 +236,10 @@ function buildRoundLogList({
               ])
             : null;
 
-        list.appendChild(
-          el("div", { className: "note-item" }, [
+        roundRows.push(
+          el("div", { className: "note-round-row" }, [
             el("span", { className: "note-item-body" }, [
-              el("strong", { text: `[${entry.playerName}] ` }),
+              el("span", { className: "note-round-label", text: `${t("round")} ${round}: ` }),
               el("span", { text: note.text })
             ]),
             actions
@@ -174,6 +247,35 @@ function buildRoundLogList({
         );
       }
     }
+
+    if (roundRows.length === 0 && !onPeekRole) {
+      continue;
+    }
+
+    const peekBtn =
+      typeof onPeekRole === "function"
+        ? el("button", {
+            type: "button",
+            className: "player-order-btn",
+            title: t("peekRoleBtn"),
+            "aria-label": `${t("peekRoleBtn")} ${entry.playerName}`,
+            text: "👁",
+            onClick: () => onPeekRole(entry.playerId)
+          })
+        : null;
+
+    list.appendChild(
+      el("div", { className: `note-player-group ${isEliminated ? "is-eliminated" : ""}` }, [
+        el("div", { className: "note-player-header" }, [
+          el("div", { className: "row" }, [
+            el("strong", { text: entry.playerName }),
+            isEliminated ? el("span", { className: "badge", text: `💀 ${t("eliminatedBadge")}` }) : null
+          ]),
+          peekBtn
+        ]),
+        roundRows.length > 0 ? el("div", { className: "note-player-rounds" }, roundRows) : null
+      ])
+    );
   }
 
   return list;
@@ -188,12 +290,13 @@ export function createNotesPanel({
   canHostEdit = false,
   onDelete,
   onSaveNote = null,
+  onPeekRole = null,
   t
 }) {
   const saveHandler = typeof onSaveNote === "function" ? onSaveNote : null;
   return el("section", { className: "card stack" }, [
     el("h3", { className: "card-title", text: `📝 ${t("othersNotesTab")}` }),
-    buildRoundLogList({
+    buildPlayerNotesList({
       sharedNotes: Array.isArray(sharedNotes) ? sharedNotes : [],
       currentRound,
       roundStarters,
@@ -202,6 +305,7 @@ export function createNotesPanel({
       canHostEdit: Boolean(canHostEdit && saveHandler),
       onSaveNote: saveHandler,
       onDelete,
+      onPeekRole,
       t
     })
   ]);
