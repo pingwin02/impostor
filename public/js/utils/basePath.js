@@ -16,10 +16,13 @@ export function socketPath() {
   return `${getBasePath()}socket.io`;
 }
 
-export function buildInviteUrl(code) {
+export function buildInviteUrl(code, lang) {
   const url = new URL(window.location.href);
   url.search = "";
   url.hash = "";
   url.searchParams.set("code", code);
+  if (lang === "en") {
+    url.searchParams.set("lang", "en");
+  }
   return url.toString();
 }

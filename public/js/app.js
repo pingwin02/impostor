@@ -48,10 +48,12 @@ const viewRoot = document.getElementById("view-root");
 const versionLabel = document.getElementById("version-label");
 const copyrightYear = document.getElementById("copyright-year");
 
-const urlCode = new URLSearchParams(window.location.search).get("code") || "";
+const urlParams = new URLSearchParams(window.location.search);
+const urlCode = urlParams.get("code") || "";
+const urlLang = urlParams.get("lang");
 
 const store = {
-  lang: getSavedLanguage(),
+  lang: urlLang === "en" || urlLang === "pl" ? urlLang : getSavedLanguage(),
   theme: getSavedTheme(),
   soundEnabled: getSavedSoundEnabled(),
   playerName: getSavedName(),
@@ -231,9 +233,10 @@ function emitWithAck(event, payload, onOk) {
 }
 
 function clearInviteQuery() {
-  if (window.location.search.includes("code=")) {
+  if (window.location.search.includes("code=") || window.location.search.includes("lang=")) {
     const clean = new URL(window.location.href);
     clean.searchParams.delete("code");
+    clean.searchParams.delete("lang");
     window.history.replaceState({}, "", clean.toString());
   }
 }

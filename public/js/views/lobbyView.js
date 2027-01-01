@@ -48,7 +48,7 @@ export function renderLobbyView({
   const canStart = canStartPlayers && !customOnlyEmpty;
 
   const copyInvite = async () => {
-    const url = buildInviteUrl(state.code);
+    const url = buildInviteUrl(state.code, lang);
     try {
       await navigator.clipboard.writeText(url);
       showToast(t("linkCopied"), "success");
